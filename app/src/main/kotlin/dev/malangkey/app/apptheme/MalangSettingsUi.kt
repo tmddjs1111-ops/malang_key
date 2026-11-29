@@ -63,6 +63,7 @@ import dev.patrickgold.jetpref.datastore.model.PreferenceData
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import org.florisboard.lib.compose.stringRes
 
 // 피그마 설정 화면 공통 색상 (Malang Key / Keyboard Settings 등)
 val MalangSettingsBg = Color(0xFFFBF0D1)
@@ -140,7 +141,7 @@ private fun MalangSettingsHeader(
         ) {
             Image(
                 painter = painterResource(R.drawable.mk_back_button),
-                contentDescription = "뒤로",
+                contentDescription = stringRes(R.string.mk_common_back),
                 modifier = Modifier
                     .size(37.4.dp, 36.dp)
                     .clip(CircleShape)
@@ -175,7 +176,7 @@ fun MalangTestInputBar() {
 fun MalangTestInputBar(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
-    placeholder: String = "여기에 입력해 보세요…",
+    placeholder: String = stringRes(R.string.mk_test_input_placeholder),
     header: (@Composable () -> Unit)? = null,
 ) {
     val text = value.text
@@ -498,7 +499,7 @@ fun <T> MalangChoiceDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("닫기", color = MalangSettingsSection) }
+            TextButton(onClick = onDismiss) { Text(stringRes(R.string.mk_common_close), color = MalangSettingsSection) }
         },
     )
 }
@@ -581,10 +582,10 @@ fun MalangValueDialogRow(
                     val v = local.roundToInt()
                     scope.launch { pref.set(v) }
                     open = false
-                }) { Text("확인", color = MalangSettingsSection) }
+                }) { Text(stringRes(R.string.mk_common_ok), color = MalangSettingsSection) }
             },
             dismissButton = {
-                TextButton(onClick = { open = false }) { Text("닫기", color = MalangSettingsSummary) }
+                TextButton(onClick = { open = false }) { Text(stringRes(R.string.mk_common_close), color = MalangSettingsSummary) }
             },
         )
     }

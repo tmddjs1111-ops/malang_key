@@ -26,80 +26,85 @@ import dev.malangkey.app.apptheme.MalangSettingsSection
 import dev.malangkey.app.apptheme.MalangValueDialogRow
 import dev.malangkey.ime.text.gestures.SwipeAction
 import dev.patrickgold.jetpref.datastore.model.collectAsState
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
-private val VerticalSwipeEntries = listOf(
-    SwipeAction.NO_ACTION to "동작 없음",
+@Composable
+private fun verticalSwipeEntries() = listOf(
+    SwipeAction.NO_ACTION to stringRes(R.string.mk_gesture_none),
     SwipeAction.SHIFT to "Shift",
-    SwipeAction.HIDE_KEYBOARD to "키보드 숨기기",
-    SwipeAction.INSERT_SPACE to "스페이스 입력",
-    SwipeAction.CYCLE_TO_PREVIOUS_KEYBOARD_MODE to "이전 키보드 모드",
-    SwipeAction.CYCLE_TO_NEXT_KEYBOARD_MODE to "다음 키보드 모드",
-    SwipeAction.SHOW_INPUT_METHOD_PICKER to "키보드 선택",
-    SwipeAction.SHOW_SUBTYPE_PICKER to "언어 선택",
-    SwipeAction.TOGGLE_SMARTBAR_VISIBILITY to "스마트바 표시 전환",
-    SwipeAction.UNDO to "실행 취소",
-    SwipeAction.REDO to "다시 실행",
-)
-
-private val SwipeLeftEntries = listOf(
-    SwipeAction.NO_ACTION to "동작 없음",
-    SwipeAction.DELETE_CHARACTER to "글자 삭제",
-    SwipeAction.DELETE_WORD to "단어 삭제",
-    SwipeAction.MOVE_CURSOR_LEFT to "커서 왼쪽 이동",
-    SwipeAction.SWITCH_TO_NEXT_SUBTYPE to "다음 언어로 전환",
-    SwipeAction.SWITCH_TO_PREV_SUBTYPE to "이전 언어로 전환",
-    SwipeAction.UNDO to "실행 취소",
-)
-
-private val SwipeRightEntries = listOf(
-    SwipeAction.NO_ACTION to "동작 없음",
-    SwipeAction.INSERT_SPACE to "스페이스 입력",
-    SwipeAction.MOVE_CURSOR_RIGHT to "커서 오른쪽 이동",
-    SwipeAction.SWITCH_TO_NEXT_SUBTYPE to "다음 언어로 전환",
-    SwipeAction.SWITCH_TO_PREV_SUBTYPE to "이전 언어로 전환",
-    SwipeAction.REDO to "다시 실행",
+    SwipeAction.HIDE_KEYBOARD to stringRes(R.string.mk_gesture_hide_keyboard),
+    SwipeAction.INSERT_SPACE to stringRes(R.string.mk_gesture_insert_space),
+    SwipeAction.CYCLE_TO_PREVIOUS_KEYBOARD_MODE to stringRes(R.string.mk_gesture_prev_mode),
+    SwipeAction.CYCLE_TO_NEXT_KEYBOARD_MODE to stringRes(R.string.mk_gesture_next_mode),
+    SwipeAction.SHOW_INPUT_METHOD_PICKER to stringRes(R.string.mk_gesture_ime_picker),
+    SwipeAction.SHOW_SUBTYPE_PICKER to stringRes(R.string.mk_gesture_subtype_picker),
+    SwipeAction.TOGGLE_SMARTBAR_VISIBILITY to stringRes(R.string.mk_gesture_toggle_smartbar),
+    SwipeAction.UNDO to stringRes(R.string.mk_common_undo),
+    SwipeAction.REDO to stringRes(R.string.mk_common_redo),
 )
 
 @Composable
-fun GesturesScreen() = MalangSettingsScreen(title = "제스처") {
+private fun swipeLeftEntries() = listOf(
+    SwipeAction.NO_ACTION to stringRes(R.string.mk_gesture_none),
+    SwipeAction.DELETE_CHARACTER to stringRes(R.string.mk_gesture_delete_char),
+    SwipeAction.DELETE_WORD to stringRes(R.string.mk_gesture_delete_word),
+    SwipeAction.MOVE_CURSOR_LEFT to stringRes(R.string.mk_gesture_cursor_left),
+    SwipeAction.SWITCH_TO_NEXT_SUBTYPE to stringRes(R.string.mk_gesture_next_subtype),
+    SwipeAction.SWITCH_TO_PREV_SUBTYPE to stringRes(R.string.mk_gesture_prev_subtype),
+    SwipeAction.UNDO to stringRes(R.string.mk_common_undo),
+)
+
+@Composable
+private fun swipeRightEntries() = listOf(
+    SwipeAction.NO_ACTION to stringRes(R.string.mk_gesture_none),
+    SwipeAction.INSERT_SPACE to stringRes(R.string.mk_gesture_insert_space),
+    SwipeAction.MOVE_CURSOR_RIGHT to stringRes(R.string.mk_gesture_cursor_right),
+    SwipeAction.SWITCH_TO_NEXT_SUBTYPE to stringRes(R.string.mk_gesture_next_subtype),
+    SwipeAction.SWITCH_TO_PREV_SUBTYPE to stringRes(R.string.mk_gesture_prev_subtype),
+    SwipeAction.REDO to stringRes(R.string.mk_common_redo),
+)
+
+@Composable
+fun GesturesScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_gesture_title)) {
     val prefs by FlorisPreferenceStore
     val glideEnabled by prefs.glide.enabled.collectAsState()
 
-    MalangInfoCard("스페이스바를 좌우로 밀면 언어가 바뀌어요. 글자 키 위에서 밀었을 때의 동작은 아래에서 고를 수 있어요.")
+    MalangInfoCard(stringRes(R.string.mk_gesture_info))
 
     MalangSettingsSection(
-        title = "글자 키 스와이프",
+        title = stringRes(R.string.mk_gesture_char_swipe),
         items = listOf(
-            { MalangChoiceRow(prefs.gestures.swipeUp, "위로 밀기", VerticalSwipeEntries, enabled = !glideEnabled) },
-            { MalangChoiceRow(prefs.gestures.swipeDown, "아래로 밀기", VerticalSwipeEntries, enabled = !glideEnabled) },
-            { MalangChoiceRow(prefs.gestures.swipeLeft, "왼쪽으로 밀기", SwipeLeftEntries, enabled = !glideEnabled) },
-            { MalangChoiceRow(prefs.gestures.swipeRight, "오른쪽으로 밀기", SwipeRightEntries, enabled = !glideEnabled) },
+            { MalangChoiceRow(prefs.gestures.swipeUp, stringRes(R.string.mk_gesture_swipe_up), verticalSwipeEntries(), enabled = !glideEnabled) },
+            { MalangChoiceRow(prefs.gestures.swipeDown, stringRes(R.string.mk_gesture_swipe_down), verticalSwipeEntries(), enabled = !glideEnabled) },
+            { MalangChoiceRow(prefs.gestures.swipeLeft, stringRes(R.string.mk_gesture_swipe_left), swipeLeftEntries(), enabled = !glideEnabled) },
+            { MalangChoiceRow(prefs.gestures.swipeRight, stringRes(R.string.mk_gesture_swipe_right), swipeRightEntries(), enabled = !glideEnabled) },
         ),
     )
 
     MalangSettingsSection(
-        title = "삭제 키",
+        title = stringRes(R.string.mk_gesture_delete_key),
         items = listOf(
             {
                 MalangChoiceRow(
                     prefs.gestures.deleteKeySwipeLeft,
-                    title = "왼쪽으로 밀기",
+                    title = stringRes(R.string.mk_gesture_swipe_left),
                     entries = listOf(
-                        SwipeAction.NO_ACTION to "동작 없음",
-                        SwipeAction.DELETE_CHARACTERS_PRECISELY to "글자 단위로 골라서 삭제",
-                        SwipeAction.DELETE_WORD to "단어 삭제",
-                        SwipeAction.DELETE_WORDS_PRECISELY to "단어 단위로 골라서 삭제",
+                        SwipeAction.NO_ACTION to stringRes(R.string.mk_gesture_none),
+                        SwipeAction.DELETE_CHARACTERS_PRECISELY to stringRes(R.string.mk_gesture_delete_chars_precise),
+                        SwipeAction.DELETE_WORD to stringRes(R.string.mk_gesture_delete_word),
+                        SwipeAction.DELETE_WORDS_PRECISELY to stringRes(R.string.mk_gesture_delete_words_precise),
                     ),
                 )
             },
             {
                 MalangChoiceRow(
                     prefs.gestures.deleteKeyLongPress,
-                    title = "길게 누르기",
+                    title = stringRes(R.string.mk_gesture_long_press),
                     entries = listOf(
-                        SwipeAction.NO_ACTION to "동작 없음",
-                        SwipeAction.DELETE_CHARACTER to "글자 계속 삭제",
-                        SwipeAction.DELETE_WORD to "단어씩 계속 삭제",
+                        SwipeAction.NO_ACTION to stringRes(R.string.mk_gesture_none),
+                        SwipeAction.DELETE_CHARACTER to stringRes(R.string.mk_gesture_delete_char_repeat),
+                        SwipeAction.DELETE_WORD to stringRes(R.string.mk_gesture_delete_word_repeat),
                     ),
                 )
             },
@@ -107,12 +112,12 @@ fun GesturesScreen() = MalangSettingsScreen(title = "제스처") {
     )
 
     MalangSettingsSection(
-        title = "감도",
+        title = stringRes(R.string.mk_gesture_sensitivity),
         items = listOf(
             {
                 MalangValueDialogRow(
                     prefs.gestures.swipeDistanceThreshold,
-                    title = "스와이프 인식 거리 (짧을수록 민감)",
+                    title = stringRes(R.string.mk_gesture_distance),
                     min = 12,
                     max = 72,
                     step = 1,
@@ -122,7 +127,7 @@ fun GesturesScreen() = MalangSettingsScreen(title = "제스처") {
             {
                 MalangValueDialogRow(
                     prefs.gestures.swipeVelocityThreshold,
-                    title = "스와이프 인식 속도",
+                    title = stringRes(R.string.mk_gesture_velocity),
                     min = 400,
                     max = 4000,
                     step = 100,

@@ -73,6 +73,7 @@ import dev.malangkey.subtypeManager
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Row
+import org.florisboard.lib.compose.stringRes
 
 val MalangJuaFont = JuaFontFamily
 /** Body font of design A; the bundled file res/font/gmarket_sans.ttf is Gowun Dodum. */
@@ -175,41 +176,41 @@ private fun ColumnScope.MainTabContent(
     if (!isFlorisBoardEnabled) {
         MalangErrorCard(
             modifier = warningModifier,
-            text = "말랑키가 꺼져 있어요. 눌러서 켜 주세요.",
+            text = stringRes(R.string.mk_home_ime_disabled),
             onClick = { dev.malangkey.lib.util.InputMethodUtils.showImeEnablerActivity(context) },
         )
     } else if (!isFlorisBoardSelected) {
         MalangWarningCard(
             modifier = warningModifier,
-            text = "지금 키보드가 말랑키가 아니에요. 눌러서 말랑키로 바꿔 주세요.",
+            text = stringRes(R.string.mk_home_ime_not_selected),
             onClick = { dev.malangkey.lib.util.InputMethodUtils.showImePicker(context) },
         )
     } else if (subtypes.isEmpty()) {
         // 자판을 하나도 고르지 않아도 기본 한국어 자판으로 쓸 수 있으니 오류가 아닌 안내로 보여 준다.
         MalangWarningCard(
             modifier = warningModifier,
-            text = "아직 고른 자판이 없어서 기본 한국어 자판이 나와요. 눌러서 쓸 자판을 골라 주세요.",
+            text = stringRes(R.string.mk_home_no_layout),
             onClick = { navController.navigate(Routes.Settings.Keyboard) },
         )
     }
 
     val tiles = listOf(
-        MainTile("소리·진동", "Sound & Haptic", R.drawable.mk_ic_sound, accent = false) {
+        MainTile(stringRes(R.string.mk_home_tile_feedback), "Sound & Haptic", R.drawable.mk_ic_sound, accent = false) {
             navController.navigate(Routes.Settings.InputFeedback)
         },
-        MainTile("스마트 바", "Smart Bar", R.drawable.mk_ic_smartbar, accent = false) {
+        MainTile(stringRes(R.string.mk_home_tile_smartbar), "Smart Bar", R.drawable.mk_ic_smartbar, accent = false) {
             navController.navigate(Routes.Settings.Smartbar)
         },
-        MainTile("클립보드", "Clipboard", R.drawable.mk_ic_clipboard, accent = true) {
+        MainTile(stringRes(R.string.mk_home_tile_clipboard), "Clipboard", R.drawable.mk_ic_clipboard, accent = true) {
             navController.navigate(Routes.Settings.Clipboard)
         },
-        MainTile("제스처", "Gesture", R.drawable.mk_ic_gesture, accent = true) {
+        MainTile(stringRes(R.string.mk_gesture_title), "Gesture", R.drawable.mk_ic_gesture, accent = true) {
             navController.navigate(Routes.Settings.Gestures)
         },
-        MainTile("이모지", "Emoji", R.drawable.mk_ic_emoji, accent = false) {
+        MainTile(stringRes(R.string.mk_home_tile_emoji), "Emoji", R.drawable.mk_ic_emoji, accent = false) {
             navController.navigate(Routes.Settings.Media)
         },
-        MainTile("빠른 설정", "Quick Settings", R.drawable.mk_ic_quick, accent = false) {
+        MainTile(stringRes(R.string.mk_home_tile_quick), "Quick Settings", R.drawable.mk_ic_quick, accent = false) {
             // 키보드가 이미 켜져 있고 선택돼 있으면 바로 간단 설정으로 간다.
             if (isFlorisBoardEnabled && isFlorisBoardSelected) {
                 navController.navigate(Routes.Setup.Quick)
@@ -277,8 +278,8 @@ private fun MainHeroCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp * s),
             ) {
-                Text("키보드 선택", color = MalangCardText, fontSize = 36.sp * s, lineHeight = 40.sp * s, fontFamily = MalangJuaFont, maxLines = 1)
-                Text("언어 및 종류 선택", color = MalangCardSubLight, fontSize = 16.sp * s, fontFamily = MalangGowunFont, maxLines = 1)
+                Text(stringRes(R.string.mk_home_keyboard_card), color = MalangCardText, fontSize = 36.sp * s, lineHeight = 40.sp * s, fontFamily = MalangJuaFont, maxLines = 1)
+                Text(stringRes(R.string.mk_home_keyboard_select_sub), color = MalangCardSubLight, fontSize = 16.sp * s, fontFamily = MalangGowunFont, maxLines = 1)
                 Text("Keyboard Select", color = MalangCardSubMuted, fontSize = 13.sp * s, fontFamily = MalangGowunFont, maxLines = 1)
             }
             Image(
@@ -347,11 +348,11 @@ private fun MainBottomNav(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceAround,
     ) {
-        MainNavItem(R.drawable.mk_tab_home, "홈", selectedTab == HomeTab.MAIN, onMain)
+        MainNavItem(R.drawable.mk_tab_home, stringRes(R.string.mk_home_tab_home), selectedTab == HomeTab.MAIN, onMain)
         // 테스트는 별도 화면으로 이동하므로 탭 선택 상태를 두지 않는다.
-        MainNavItem(R.drawable.mk_tab_test, "테스트", false, onTest)
-        MainNavItem(R.drawable.mk_tab_theme, "테마", selectedTab == HomeTab.THEME, onTheme)
-        MainNavItem(R.drawable.mk_tab_game, "게임", selectedTab == HomeTab.GAME, onGame)
+        MainNavItem(R.drawable.mk_tab_test, stringRes(R.string.mk_home_tab_test), false, onTest)
+        MainNavItem(R.drawable.mk_tab_theme, stringRes(R.string.mk_home_tab_theme), selectedTab == HomeTab.THEME, onTheme)
+        MainNavItem(R.drawable.mk_tab_game, stringRes(R.string.mk_home_tab_game), selectedTab == HomeTab.GAME, onGame)
     }
 }
 
@@ -390,8 +391,13 @@ private fun GameTabContent(navController: androidx.navigation.NavController) {
     val prefs by FlorisPreferenceStore
     val best by prefs.malang.anthemBestScore.collectAsState()
     val bestFull by prefs.malang.anthemBestScoreFull.collectAsState()
+    @Composable
     fun bestLabel(score: Int) =
-        if (score > 0) "최고 ${score}점 · ${dev.malangkey.app.game.TypingScore.gradeOf(score)}등급" else "아직 기록 없음"
+        if (score > 0) {
+            stringRes(R.string.mk_game_best, "score" to score, "grade" to dev.malangkey.app.game.TypingScore.gradeOf(score))
+        } else {
+            stringRes(R.string.mk_game_no_record)
+        }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -406,29 +412,29 @@ private fun GameTabContent(navController: androidx.navigation.NavController) {
                 .padding(horizontal = 24.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text("애국가 빨리치기", color = MalangCardText, fontSize = 30.sp, lineHeight = 34.sp, fontFamily = MalangJuaFont)
-            Text("가사를 빠르고 정확하게 따라 쳐 보세요", color = MalangCardSubLight, fontSize = 15.sp, fontFamily = MalangGowunFont)
+            Text(stringRes(R.string.mk_game_title), color = MalangCardText, fontSize = 30.sp, lineHeight = 34.sp, fontFamily = MalangJuaFont)
+            Text(stringRes(R.string.mk_game_home_desc), color = MalangCardSubLight, fontSize = 15.sp, fontFamily = MalangGowunFont)
             Text("Typing Game", color = MalangCardSubMuted, fontSize = 12.sp, fontFamily = MalangGowunFont)
             Spacer(modifier = Modifier.height(10.dp))
-            Text("1절  ·  ${bestLabel(best)}", color = MalangCardText, fontSize = 17.sp, fontFamily = MalangJuaFont)
-            Text("전체  ·  ${bestLabel(bestFull)}", color = MalangCardText, fontSize = 17.sp, fontFamily = MalangJuaFont)
+            Text(stringRes(R.string.mk_game_verse1) + "  ·  " + bestLabel(best), color = MalangCardText, fontSize = 17.sp, fontFamily = MalangJuaFont)
+            Text(stringRes(R.string.mk_game_full) + "  ·  " + bestLabel(bestFull), color = MalangCardText, fontSize = 17.sp, fontFamily = MalangJuaFont)
         }
         MalangSettingsSection(
-            title = "도전하기",
+            title = stringRes(R.string.mk_game_challenge),
             items = listOf(
                 {
-                    MalangNavRow(title = "1절 도전", summary = "1절과 후렴 · 4줄 · ${bestLabel(best)}") {
+                    MalangNavRow(title = stringRes(R.string.mk_game_verse1_challenge), summary = stringRes(R.string.mk_game_verse1_summary, "best" to bestLabel(best))) {
                         navController.navigate(Routes.Game.Anthem(full = false))
                     }
                 },
                 {
-                    MalangNavRow(title = "전체 도전", summary = "1~4절과 후렴 · 16줄 · ${bestLabel(bestFull)}") {
+                    MalangNavRow(title = stringRes(R.string.mk_game_full_challenge), summary = stringRes(R.string.mk_game_full_summary, "best" to bestLabel(bestFull))) {
                         navController.navigate(Routes.Game.Anthem(full = true))
                     }
                 },
             ),
         )
-        MalangInfoCard("점수 = 타수 × 정확도². 빨리 칠수록 올라가고, 오타가 나면 크게 깎여요. 최고 기록은 '고스트'가 되어 다음 판에서 함께 달려요. 결과 화면에서 점수 카드를 사진으로 저장할 수 있어요.")
+        MalangInfoCard(stringRes(R.string.mk_game_score_info))
     }
 }
 
@@ -444,7 +450,7 @@ private fun ComingSoonTab(title: String, subtitle: String) {
         Text(title, color = MalangDarkCard, fontSize = 32.sp, fontFamily = MalangJuaFont)
         Text(subtitle, color = MalangDarkCard.copy(alpha = 0.6f), fontSize = 15.sp, fontFamily = MalangJuaFont)
         Spacer(modifier = Modifier.height(12.dp))
-        Text("준비 중이에요. 곧 업데이트할 예정이에요!", color = MalangDarkCard, fontSize = 16.sp, fontFamily = MalangJuaFont)
+        Text(stringRes(R.string.mk_home_coming_soon), color = MalangDarkCard, fontSize = 16.sp, fontFamily = MalangJuaFont)
     }
 }
 
@@ -466,13 +472,13 @@ private fun ThemeTabContent(
         MyThemesSection()
 
         MalangSettingsSection(
-            title = "키 모양",
+            title = stringRes(R.string.mk_theme_key_shape),
             items = listOf(
                 {
                     // 0은 테마에 들어 있는 테두리 그대로. dp 같은 개발 단위는 보여주지 않는다.
                     MalangSliderRow(
-                        prefs.malang.keyBorderThickness, "외곽선 두께", min = 0, max = 10,
-                        valueLabel = { if (it == 0) "테마 기본" else "$it" },
+                        prefs.malang.keyBorderThickness, stringRes(R.string.mk_theme_border_width), min = 0, max = 10,
+                        valueLabel = stringRes(R.string.mk_theme_default).let { d -> { v: Int -> if (v == 0) d else "$v" } },
                         // 오른쪽 값에 이미 '테마 기본'이 보이므로 양 끝은 숫자로 둔다.
                         rangeLabels = "0" to "10",
                     )
@@ -480,19 +486,19 @@ private fun ThemeTabContent(
                 {
                     // '테마 기본'(0)에서는 테마 테두리를 그대로 쓰므로 불투명도가 적용되지 않는다.
                     val thickness by prefs.malang.keyBorderThickness.collectAsState()
-                    MalangSliderRow(prefs.malang.keyBorderOpacity, "외곽선 불투명도", min = 0, max = 100, enabled = thickness > 0)
+                    MalangSliderRow(prefs.malang.keyBorderOpacity, stringRes(R.string.mk_theme_border_opacity), min = 0, max = 100, enabled = thickness > 0)
                 },
                 {
                     MalangChoiceRow(
                         prefs.malang.keyboardFontFamily,
-                        title = "키보드 글꼴",
-                        entries = dev.malangkey.app.settings.theme.KeyboardFontEntries,
+                        title = stringRes(R.string.mk_theme_keyboard_font),
+                        entries = dev.malangkey.app.settings.theme.keyboardFontEntries(),
                     )
                 },
                 {
                     MalangNavRow(
-                        title = "글자 크기·키 간격",
-                        summary = "쿼티와 격자 자판(천지인·20키)을 따로 조절해요.",
+                        title = stringRes(R.string.mk_theme_size_spacing),
+                        summary = stringRes(R.string.mk_theme_size_spacing_summary),
                         onClick = { navController.navigate(Routes.Settings.KeyboardLayout) },
                     )
                 },
@@ -500,19 +506,19 @@ private fun ThemeTabContent(
         )
 
         MalangSettingsSection(
-            title = "더 보기",
+            title = stringRes(R.string.mk_theme_more),
             items = listOf(
                 {
                     MalangNavRow(
-                        title = "테마 확장 파일 가져오기",
-                        summary = "FlorisBoard용 테마 확장을 불러와요. 말랑키 테마 파일은 내 테마에서 가져와요.",
+                        title = stringRes(R.string.mk_theme_import_ext),
+                        summary = stringRes(R.string.mk_theme_import_ext_summary),
                         onClick = { navController.navigate(Routes.Ext.Import(ExtensionImportScreenType.EXT_THEME)) },
                     )
                 },
                 {
                     MalangNavRow(
-                        title = "처음 모양으로 되돌리기",
-                        summary = "커스텀 색, 배경 사진, 키 모양, 글꼴, 글자 크기를 기본값으로 돌려요.",
+                        title = stringRes(R.string.mk_theme_reset),
+                        summary = stringRes(R.string.mk_theme_reset_summary),
                         onClick = { confirmReset = true },
                     )
                 },
@@ -526,8 +532,8 @@ private fun ThemeTabContent(
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             containerColor = MalangSettingsCard,
-            title = { Text("처음 모양으로 되돌릴까요?", color = MalangSettingsTitle, fontFamily = MalangJuaFont, fontSize = 20.sp) },
-            text = { Text("커스텀 색과 배경 사진, 스마트바 사진 아이콘, 외곽선, 글꼴, 글자 크기가 기본값으로 돌아가요. 저장해 둔 내 테마는 남아요.", color = MalangSettingsSummary) },
+            title = { Text(stringRes(R.string.mk_theme_reset_confirm_title), color = MalangSettingsTitle, fontFamily = MalangJuaFont, fontSize = 20.sp) },
+            text = { Text(stringRes(R.string.mk_theme_reset_confirm_desc), color = MalangSettingsSummary) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmReset = false
@@ -552,10 +558,10 @@ private fun ThemeTabContent(
                         CustomThemeImage.reset(context, prefs)
                         CustomSmartbarIcons.reset(context, prefs)
                     }
-                }) { Text("되돌리기", color = MalangSettingsDanger) }
+                }) { Text(stringRes(R.string.mk_theme_reset_do), color = MalangSettingsDanger) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmReset = false }) { Text("닫기", color = MalangSettingsSummary) }
+                TextButton(onClick = { confirmReset = false }) { Text(stringRes(R.string.mk_common_close), color = MalangSettingsSummary) }
             },
         )
     }
@@ -711,14 +717,14 @@ fun MalangColorPreference(
         val colorPickerState = rememberJetPrefColorPickerState(initColor = selectedColor)
         JetPrefAlertDialog(
             title = title,
-            confirmLabel = "선택",
+            confirmLabel = stringRes(R.string.mk_common_select),
             onConfirm = {
                 scope.launch {
                     pref.set(selectedColor)
                 }
                 showDialog = false
             },
-            dismissLabel = "닫기",
+            dismissLabel = stringRes(R.string.mk_common_close),
             onDismiss = { showDialog = false }
         ) {
             JetPrefColorPicker(

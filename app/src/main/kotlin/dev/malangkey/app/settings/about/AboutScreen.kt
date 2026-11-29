@@ -46,9 +46,11 @@ import dev.malangkey.app.apptheme.MalangSettingsSummary
 import dev.malangkey.clipboardManager
 import dev.malangkey.lib.util.launchUrl
 import org.florisboard.lib.compose.FlorisCanvasIcon
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.lib.mkString
 
 @Composable
-fun AboutScreen() = MalangSettingsScreen(title = "앱 정보", showTestInput = false) {
+fun AboutScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_common_app_info), showTestInput = false) {
     val navController = LocalNavController.current
     val context = LocalContext.current
     val clipboardManager by context.clipboardManager()
@@ -64,41 +66,41 @@ fun AboutScreen() = MalangSettingsScreen(title = "앱 정보", showTestInput = f
         FlorisCanvasIcon(
             modifier = Modifier.requiredSize(72.dp),
             iconId = R.mipmap.malang_app_icon,
-            contentDescription = "말랑키 아이콘",
+            contentDescription = stringRes(R.string.mk_about_app_icon_desc),
         )
         Text(
-            text = "말랑키",
+            text = stringRes(R.string.mk_about_app_name),
             modifier = Modifier.padding(top = 12.dp),
             color = MalangDarkCard,
             fontSize = 28.sp,
             fontFamily = JuaFontFamily,
         )
-        Text(text = "버전 $appVersion", color = MalangSettingsSummary, fontSize = 13.sp)
+        Text(text = stringRes(R.string.mk_about_version_line, "version" to appVersion), color = MalangSettingsSummary, fontSize = 13.sp)
     }
 
     MalangSettingsSection(
-        title = "앱",
+        title = stringRes(R.string.mk_about_section_app),
         items = listOf(
             {
-                MalangNavRow(title = "버전", summary = "$appVersion · 눌러서 복사") {
+                MalangNavRow(title = stringRes(R.string.mk_about_version), summary = stringRes(R.string.mk_about_version_copy, "version" to appVersion)) {
                     try {
                         clipboardManager.addNewPlaintext(appVersion)
-                        Toast.makeText(context, "버전을 복사했어요.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.mkString(R.string.mk_about_version_copied), Toast.LENGTH_SHORT).show()
                     } catch (e: Throwable) {
-                        Toast.makeText(context, "복사하지 못했어요: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.mkString(R.string.mk_common_copy_failed, "error" to e.message), Toast.LENGTH_SHORT).show()
                     }
                 }
             },
             {
                 MalangNavRow(
-                    title = "입력칸 실험실",
-                    summary = "보안 입력칸에서 한글이 안 붙을 때 원인을 기록해요.",
+                    title = stringRes(R.string.mk_about_input_lab),
+                    summary = stringRes(R.string.mk_about_input_lab_summary),
                 ) {
                     navController.navigate(Routes.Settings.InputLab)
                 }
             },
             {
-                MalangNavRow(title = "개인정보처리방침") {
+                MalangNavRow(title = stringRes(R.string.mk_common_privacy_policy)) {
                     context.launchUrl(R.string.florisboard__privacy_policy_url)
                 }
             },
@@ -106,24 +108,24 @@ fun AboutScreen() = MalangSettingsScreen(title = "앱 정보", showTestInput = f
     )
 
     MalangSettingsSection(
-        title = "개발자",
+        title = stringRes(R.string.mk_about_section_developer),
         items = listOf(
             {
                 val email = stringResource(R.string.malang__developer_email)
-                MalangNavRow(title = "문의하기", summary = "개인 개발자 · $email") {
+                MalangNavRow(title = stringRes(R.string.mk_about_contact), summary = stringRes(R.string.mk_about_contact_summary, "email" to email)) {
                     val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))
-                        .putExtra(Intent.EXTRA_SUBJECT, "[말랑키] 문의 ($appVersion)")
+                        .putExtra(Intent.EXTRA_SUBJECT, context.mkString(R.string.mk_about_mail_subject, "version" to appVersion))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     try {
                         context.startActivity(intent)
                     } catch (e: ActivityNotFoundException) {
                         clipboardManager.addNewPlaintext(email)
-                        Toast.makeText(context, "메일 앱이 없어 주소를 복사했어요.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.mkString(R.string.mk_about_mail_copied), Toast.LENGTH_SHORT).show()
                     }
                 }
             },
             {
-                MalangNavRow(title = "소스 코드", summary = "GitHub") {
+                MalangNavRow(title = stringRes(R.string.mk_about_source_code), summary = "GitHub") {
                     context.launchUrl(R.string.florisboard__repo_url)
                 }
             },
@@ -131,28 +133,28 @@ fun AboutScreen() = MalangSettingsScreen(title = "앱 정보", showTestInput = f
     )
 
     MalangSettingsSection(
-        title = "오픈소스",
+        title = stringRes(R.string.mk_about_section_oss),
         items = listOf(
             {
                 MalangNavRow(
-                    title = "FlorisBoard 기반",
-                    summary = "말랑키는 FlorisBoard(Apache 2.0)를 수정해 만든 앱이에요.",
+                    title = stringRes(R.string.mk_about_floris),
+                    summary = stringRes(R.string.mk_about_floris_summary),
                 ) {
                     context.launchUrl("https://github.com/florisboard/florisboard")
                 }
             },
             {
-                MalangNavRow(title = "말랑키 라이선스", summary = "Apache 2.0") {
+                MalangNavRow(title = stringRes(R.string.mk_about_license), summary = "Apache 2.0") {
                     navController.navigate(Routes.Settings.ProjectLicense)
                 }
             },
             {
-                MalangNavRow(title = "Mozc", summary = "일본어 입력 엔진 (BSD 3-Clause)") {
+                MalangNavRow(title = "Mozc", summary = stringRes(R.string.mk_about_mozc_summary)) {
                     context.launchUrl(R.string.mozc__project_url)
                 }
             },
             {
-                MalangNavRow(title = "오픈소스 라이선스", summary = "앱에 쓰인 라이브러리와 글꼴") {
+                MalangNavRow(title = stringRes(R.string.mk_about_oss_licenses), summary = stringRes(R.string.mk_about_oss_licenses_summary)) {
                     navController.navigate(Routes.Settings.ThirdPartyLicenses)
                 }
             },

@@ -27,6 +27,8 @@ import dev.malangkey.app.apptheme.MalangNavRow
 import dev.malangkey.lib.util.launchActivity
 import org.florisboard.lib.android.AndroidSettings
 import org.florisboard.lib.compose.observeAsState
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 /** 시스템에 설정된 맞춤법 검사기를 보여주고, 누르면 시스템 설정을 연다. */
 @Composable
@@ -50,11 +52,11 @@ fun SpellCheckerRow() {
     }
 
     MalangNavRow(
-        title = "맞춤법 검사기",
+        title = stringRes(R.string.mk_spell_checker),
         summary = when {
-            systemSpellCheckerEnabled != "1" -> "시스템에서 꺼져 있어요. 눌러서 켤 수 있어요."
-            spellCheckerLabel == null -> "선택된 검사기가 없어요. 눌러서 고를 수 있어요."
-            else -> "사용 중: $spellCheckerLabel"
+            systemSpellCheckerEnabled != "1" -> stringRes(R.string.mk_spell_off)
+            spellCheckerLabel == null -> stringRes(R.string.mk_spell_none)
+            else -> stringRes(R.string.mk_spell_in_use, "name" to spellCheckerLabel)
         },
         onClick = {
             context.launchActivity {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,17 +30,19 @@ import dev.malangkey.app.apptheme.MalangSettingsSection
 import dev.malangkey.app.apptheme.MalangSettingsSummary
 import dev.malangkey.app.apptheme.MalangSettingsTitle
 import dev.malangkey.ime.core.SubtypePreset
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 /**
  * 키보드 선택 화면의 언어 탭. 영어는 미국 영어만 두고, 영국·캐나다 등 다른 지역 영어와
  * 한국어·영어·일본어·중국어 외의 언어는 기타에 모은다.
  */
-enum class KeyboardLanguageTab(val label: String, val languageCode: String?, val country: String? = null) {
-    KOREAN("한국어", "ko"),
-    ENGLISH("영어", "en", country = "US"),
-    JAPANESE("일본어", "ja"),
-    CHINESE("중국어", "zh"),
-    OTHER("기타", null);
+enum class KeyboardLanguageTab(@StringRes val label: Int, val languageCode: String?, val country: String? = null) {
+    KOREAN(R.string.mk_lang_korean, "ko"),
+    ENGLISH(R.string.mk_lang_english, "en", country = "US"),
+    JAPANESE(R.string.mk_lang_japanese, "ja"),
+    CHINESE(R.string.mk_lang_chinese, "zh"),
+    OTHER(R.string.mk_lang_other, null);
 
     companion object {
         fun of(preset: SubtypePreset): KeyboardLanguageTab = entries.firstOrNull { tab ->
@@ -75,7 +78,7 @@ fun KeyboardLanguageTabs(
             for (tab in KeyboardLanguageTab.entries) {
                 val enabledCount = byTab[tab].orEmpty().count(isEnabled)
                 LanguageTabChip(
-                    label = tab.label,
+                    label = stringRes(tab.label),
                     count = enabledCount,
                     selected = tab == selected,
                     modifier = Modifier.weight(1f),
@@ -87,7 +90,7 @@ fun KeyboardLanguageTabs(
         val tabPresets = byTab[selected].orEmpty()
         val byRegion = tabPresets.groupBy { it.locale.displayName() }
         when {
-            tabPresets.isEmpty() -> Text("이 언어의 자판이 아직 없어요.", color = MalangSettingsSummary, fontSize = 14.sp)
+            tabPresets.isEmpty() -> Text(stringRes(R.string.mk_lang_no_layouts), color = MalangSettingsSummary, fontSize = 14.sp)
             // 기타: 언어가 많고 대부분 자판이 하나뿐이라 펼치기 없이 "언어 · 자판" 한 목록으로 보여준다.
             selected == KeyboardLanguageTab.OTHER -> group(
                 PresetGroup(
@@ -152,7 +155,7 @@ private fun LanguageTabChip(
         )
         if (count > 0) {
             Text(
-                "${count}개",
+                stringRes(R.string.mk_lang_selected_count, "count" to count),
                 color = if (selected) MalangSettingsCard.copy(alpha = 0.8f) else MalangSettingsSummary,
                 maxLines = 1,
                 style = TextStyle(fontSize = 10.sp, lineHeight = 10.sp, lineHeightStyle = centered),

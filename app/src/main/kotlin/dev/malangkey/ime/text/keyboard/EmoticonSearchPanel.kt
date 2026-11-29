@@ -23,6 +23,8 @@ import dev.malangkey.ime.theme.FlorisImeUi
 import dev.malangkey.ime.theme.rememberIsCustomBgImageActive
 import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
 import dev.malangkey.keyboardManager
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 @Composable
 fun EmoticonSearchPanel(
@@ -40,7 +42,7 @@ fun EmoticonSearchPanel(
     }
     
     val candidates = remember(currentWord) {
-        StyleAndEmoticonProvider.generateCandidates(currentWord)
+        StyleAndEmoticonProvider.generateCandidates(context, currentWord)
     }
 
     // 스페이스바를 꾹 눌러 자판 위로 올라오는 창이라, 배경 사진을 쓸 때도 사진 없이 테마 배경색 단색으로 칠한다.
@@ -66,7 +68,7 @@ fun EmoticonSearchPanel(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = if (currentWord.isEmpty()) "이모티콘 & 인스타체 추천" else "'$currentWord' 변환 결과",
+                text = if (currentWord.isEmpty()) stringRes(R.string.mk_emoticon_title) else stringRes(R.string.mk_emoticon_result, "word" to currentWord),
                 color = subTextColor,
                 fontSize = 14.sp
             )
@@ -76,7 +78,7 @@ fun EmoticonSearchPanel(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "닫기",
+                    contentDescription = stringRes(R.string.mk_common_close),
                     tint = textColor
                 )
             }

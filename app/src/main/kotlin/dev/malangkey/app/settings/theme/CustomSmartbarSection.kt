@@ -58,6 +58,9 @@ import dev.malangkey.ime.theme.rememberCustomSmartbarIcon
 import dev.malangkey.keyboardManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.lib.mkString
+import dev.malangkey.R
 
 /** 지금 스마트바에 보이는 버튼들. 말랑 칸 배치면 칸 순서대로, 아니면 고정 버튼과 나머지 버튼. */
 @Composable
@@ -166,7 +169,7 @@ fun CustomSmartbarSection() {
                     // 처음 설치한 상태(시스템 따라가기)에서도 사진 아이콘이 보이게 커스텀으로 고정한다.
                     applyMalangTheme(prefs, malangThemes.first { it.compId == "custom" })
                 }
-                .onFailure { Toast.makeText(context, "사진을 불러오지 못했어요.", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(context, context.mkString(R.string.mk_photo_load_failed), Toast.LENGTH_SHORT).show() }
             importing = false
         }
     }
@@ -174,7 +177,7 @@ fun CustomSmartbarSection() {
     fun pickFor(action: QuickAction) {
         val key = CustomSmartbarIcons.actionKey(action)
         if (key !in icons && icons.size >= CustomSmartbarIcons.MaxIcons) {
-            Toast.makeText(context, "사진 아이콘은 ${CustomSmartbarIcons.MaxIcons}개까지 넣을 수 있어요.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.mkString(R.string.mk_sbicon_max, "n" to CustomSmartbarIcons.MaxIcons), Toast.LENGTH_SHORT).show()
             return
         }
         pickingFor = action
@@ -191,7 +194,7 @@ fun CustomSmartbarSection() {
                 .padding(16.dp),
         ) {
             Text(
-                if (importing) "사진을 불러오는 중…" else "버튼을 눌러 사진 아이콘을 넣어 보세요. 사진 가운데를 정사각형으로 잘라 써요.",
+                if (importing) stringRes(R.string.mk_sbicon_loading) else stringRes(R.string.mk_sbicon_info),
                 color = MalangText,
                 fontSize = 14.sp,
             )
@@ -223,7 +226,7 @@ fun CustomSmartbarSection() {
             }
             if (icons.isNotEmpty()) {
                 MalangButton(
-                    "사진 아이콘 모두 지우기",
+                    stringRes(R.string.mk_sbicon_clear),
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                     primary = false,
                     enabled = !importing,
@@ -238,18 +241,18 @@ fun CustomSmartbarSection() {
             onDismissRequest = { askingFor = null },
             containerColor = MalangSettingsCard,
             title = { Text(action.computeDisplayName(evaluator), color = MalangSettingsTitle, fontFamily = MalangJuaFont, fontSize = 20.sp) },
-            text = { Text("이 버튼의 사진 아이콘을 바꾸거나 기본 아이콘으로 되돌릴 수 있어요.", color = MalangSettingsSummary) },
+            text = { Text(stringRes(R.string.mk_sbicon_dialog), color = MalangSettingsSummary) },
             confirmButton = {
                 TextButton(onClick = {
                     askingFor = null
                     pickFor(action)
-                }) { Text("사진 바꾸기", color = MalangSettingsSection) }
+                }) { Text(stringRes(R.string.mk_photo_change), color = MalangSettingsSection) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     askingFor = null
                     scope.launch { saveIcons(icons - CustomSmartbarIcons.actionKey(action)) }
-                }) { Text("기본 아이콘으로", color = MalangSettingsSummary) }
+                }) { Text(stringRes(R.string.mk_sbicon_default), color = MalangSettingsSummary) }
             },
         )
     }

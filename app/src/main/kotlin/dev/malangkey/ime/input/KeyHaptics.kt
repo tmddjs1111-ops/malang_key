@@ -4,14 +4,15 @@ import android.os.Vibrator
 import org.florisboard.lib.android.vibratePredefined
 import org.florisboard.lib.android.vibrateWaveform
 import kotlin.math.roundToInt
+import dev.malangkey.R
 
 /** 말랑 진동의 느낌. */
-enum class HapticFeel(val label: String, val description: String) {
+enum class HapticFeel(@androidx.annotation.StringRes val label: Int, @androidx.annotation.StringRes val description: Int) {
     /** 기기 제조사가 다듬어 둔 클릭 진동. 세기 설정은 따르지 않는다. */
-    SYSTEM("시스템", "휴대폰 기본 클릭 진동 — 기본 (세기 조절 안 됨)"),
-    CRISP("또각", "짧고 또렷하게 한 번"),
-    SOFT("톡", "가볍고 부드럽게"),
-    THOCK("묵직", "조금 더 꽉 차게, 그래도 짧게");
+    SYSTEM(R.string.mk_haptic_system, R.string.mk_haptic_system_desc),
+    CRISP(R.string.mk_haptic_crisp, R.string.mk_haptic_crisp_desc),
+    SOFT(R.string.mk_haptic_soft, R.string.mk_haptic_soft_desc),
+    THOCK(R.string.mk_haptic_thock, R.string.mk_haptic_thock_desc);
 }
 
 /** 어떤 상황의 진동인지. */

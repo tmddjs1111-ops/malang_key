@@ -130,6 +130,8 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.lib.mkString
 
 private val WrongColor = Color(0xFFD9534F)
 private val GoodColor = Color(0xFF4E9A5B)
@@ -150,10 +152,10 @@ fun AnthemGameScreen(full: Boolean) {
     var run by remember { mutableStateOf<AnthemRun?>(null) }
     // 판을 시작할 때의 최고 기록. 결과 화면에서 이번 판과 비교한다.
     var previousBest by remember { mutableIntStateOf(bestPref.get()) }
-    val modeLabel = if (full) "전체 (1~4절)" else "1절"
+    val modeLabel = if (full) stringRes(R.string.mk_game_full_mode) else stringRes(R.string.mk_game_verse1)
 
     MalangSettingsScreen(
-        title = "애국가 빨리치기",
+        title = stringRes(R.string.mk_game_title),
         subtitle = modeLabel,
         showTestInput = false,
     ) {
@@ -272,9 +274,9 @@ private fun AnthemPlay(
     val ghostProgress = if (startedAt > 0L) AnthemGhost.progressAt(ghost, targets.size, elapsed) else if (ghost.isNotEmpty()) 0f else null
 
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatChip("시간", formatTime(elapsed), Modifier.weight(1f))
-        StatChip("타수", live?.strokesPerMinute ?: 0, Modifier.weight(1f))
-        StatChip("정확도", ((live?.accuracy ?: 1f) * 100).toInt(), Modifier.weight(1f), suffix = "%")
+        StatChip(stringRes(R.string.mk_game_time), formatTime(elapsed), Modifier.weight(1f))
+        StatChip(stringRes(R.string.mk_game_strokes), live?.strokesPerMinute ?: 0, Modifier.weight(1f))
+        StatChip(stringRes(R.string.mk_game_accuracy), ((live?.accuracy ?: 1f) * 100).toInt(), Modifier.weight(1f), suffix = "%")
     }
 
     RaceBar(
@@ -294,7 +296,7 @@ private fun AnthemPlay(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${lineIndex + 1} / ${targets.size} 줄", color = MalangSettingsSummary, fontSize = 13.sp)
+                Text(stringRes(R.string.mk_game_line_progress, "cur" to lineIndex + 1, "total" to targets.size), color = MalangSettingsSummary, fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
                 ComboBadge(combo)
             }
@@ -310,7 +312,7 @@ private fun AnthemPlay(
                 LyricLine(shownTarget, if (index == lineIndex) input.text else "")
             }
             targets.getOrNull(lineIndex + 1)?.let { next ->
-                Text("다음  $next", color = MalangSettingsSummary.copy(alpha = 0.7f), fontSize = 14.sp)
+                Text(stringRes(R.string.mk_game_next) + "  " + next, color = MalangSettingsSummary.copy(alpha = 0.7f), fontSize = 14.sp)
             }
         }
         // 줄을 끝낼 때마다 카드 위에 잠깐 뜨는 한마디.
@@ -370,7 +372,7 @@ private fun AnthemPlay(
             label = "pulse",
         )
         Text(
-            if (ghost.isNotEmpty()) "첫 글자를 치면 시작! 내 최고 기록 고스트와 겨뤄요." else "첫 글자를 치면 시작! 한 줄을 다 치면 엔터.",
+            if (ghost.isNotEmpty()) stringRes(R.string.mk_game_start_ghost) else stringRes(R.string.mk_game_start),
             modifier = Modifier.graphicsLayer { alpha = pulse },
             color = MalangSettingsSection,
             fontSize = 14.sp,
@@ -378,7 +380,7 @@ private fun AnthemPlay(
         )
     } else {
         Text(
-            "줄 끝까지 치고 엔터를 누르면 틀려도 다음 줄로 넘어가요. 오타는 점수에서 깎여요.",
+            stringRes(R.string.mk_game_rules),
             color = MalangSettingsSummary,
             fontSize = 13.sp,
             lineHeight = 19.sp,
@@ -392,11 +394,11 @@ private class LineToast(val perfect: Boolean, val ghostDeltaMillis: Long?, val i
 private fun LineToastBubble(toast: LineToast) {
     val delta = toast.ghostDeltaMillis
     val text = buildString {
-        if (toast.perfect) append("완벽!")
+        if (toast.perfect) append(stringRes(R.string.mk_game_perfect))
         if (delta != null) {
             if (isNotEmpty()) append("  ")
             val sec = "%.1f".format(abs(delta) / 1000f)
-            append(if (delta <= 0) "고스트보다 ${sec}초 빠름" else "고스트보다 ${sec}초 느림")
+            append(if (delta <= 0) stringRes(R.string.mk_game_ghost_faster, "sec" to sec) else stringRes(R.string.mk_game_ghost_slower, "sec" to sec))
         }
     }
     if (text.isEmpty()) return
@@ -461,7 +463,7 @@ private fun ComboBadge(combo: Int) {
             bump.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
         }
         Text(
-            "콤보 $combo",
+            stringRes(R.string.mk_game_combo, "n" to combo),
             modifier = Modifier
                 .scale(bump.value)
                 .clip(RoundedCornerShape(10.dp))
@@ -523,8 +525,8 @@ private fun RaceBar(progress: Float, ghostProgress: Float?) {
     }
     if (ghostProgress != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            LegendDot(MalangSettingsSection, "나")
-            LegendDot(GhostColor, "최고 기록")
+            LegendDot(MalangSettingsSection, stringRes(R.string.mk_game_me))
+            LegendDot(GhostColor, stringRes(R.string.mk_game_best_record))
         }
     }
 }
@@ -608,15 +610,15 @@ private fun AnthemResult(
     LineBreakdown(run.lines, targets)
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        MalangButton("다시 하기", modifier = Modifier.weight(1f), primary = false, onClick = onRetry)
-        MalangButton("사진으로 저장", modifier = Modifier.weight(1.4f)) {
+        MalangButton(stringRes(R.string.mk_game_retry), modifier = Modifier.weight(1f), primary = false, onClick = onRetry)
+        MalangButton(stringRes(R.string.mk_game_save_image), modifier = Modifier.weight(1.4f)) {
             scope.launch {
                 val bitmap = cardLayer.toImageBitmap().asAndroidBitmap()
                 saveResultImage(context, bitmap)
             }
         }
     }
-    MalangButton("나가기", modifier = Modifier.fillMaxWidth(), primary = false) { navController.popBackStack() }
+    MalangButton(stringRes(R.string.mk_game_exit), modifier = Modifier.fillMaxWidth(), primary = false) { navController.popBackStack() }
 }
 
 @Composable
@@ -650,13 +652,13 @@ private fun ResultCard(
                 Image(painterResource(R.drawable.ic_malang_logo), contentDescription = null, modifier = Modifier.size(24.dp))
             }
             Spacer(modifier = Modifier.size(8.dp))
-            Text("애국가 빨리치기 · $modeLabel", color = MalangCardSubLight, fontSize = 15.sp, fontFamily = JuaFontFamily)
+            Text(stringRes(R.string.mk_game_title) + " · " + modeLabel, color = MalangCardSubLight, fontSize = 15.sp, fontFamily = JuaFontFamily)
         }
         Spacer(modifier = Modifier.height(8.dp))
         Box(contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("$shownScore", color = MalangCardText, fontSize = 72.sp, lineHeight = 76.sp, fontFamily = JuaFontFamily)
-                Text("점", color = MalangCardSubLight, fontSize = 16.sp, fontFamily = JuaFontFamily)
+                Text(stringRes(R.string.mk_game_point_unit), color = MalangCardSubLight, fontSize = 16.sp, fontFamily = JuaFontFamily)
             }
             // 등급 도장: 크게 떨어지며 찍히고 살짝 기운다.
             if (stampProgress > 0f) {
@@ -681,7 +683,7 @@ private fun ResultCard(
             }
         }
         Text(
-            result.gradeTitle,
+            stringRes(result.gradeTitle),
             color = MalangCardText,
             fontSize = 20.sp,
             fontFamily = JuaFontFamily,
@@ -689,9 +691,9 @@ private fun ResultCard(
         )
         Text(
             when {
-                isNewBest && previousBest > 0 -> "최고 기록!  +${result.score - previousBest}점"
-                isNewBest -> "첫 기록!"
-                else -> "내 최고 ${previousBest}점까지 ${previousBest - result.score}점"
+                isNewBest && previousBest > 0 -> stringRes(R.string.mk_game_new_best) + "  +" + stringRes(R.string.mk_game_points, "n" to result.score - previousBest)
+                isNewBest -> stringRes(R.string.mk_game_first_record)
+                else -> stringRes(R.string.mk_game_to_best, "best" to previousBest, "gap" to previousBest - result.score)
             },
             modifier = Modifier
                 .clip(RoundedCornerShape(12.dp))
@@ -703,13 +705,13 @@ private fun ResultCard(
         )
         Spacer(modifier = Modifier.height(12.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            ResultStat("타수", "${result.strokesPerMinute}타")
-            ResultStat("정확도", "${(result.accuracy * 100).toInt()}%")
-            ResultStat("오타", "${result.errorCount}개")
-            ResultStat("시간", formatTime(result.elapsedMillis))
+            ResultStat(stringRes(R.string.mk_game_strokes), stringRes(R.string.mk_game_strokes_n, "n" to result.strokesPerMinute))
+            ResultStat(stringRes(R.string.mk_game_accuracy), "${(result.accuracy * 100).toInt()}%")
+            ResultStat(stringRes(R.string.mk_game_errors), stringRes(R.string.mk_count_fmt, "n" to result.errorCount))
+            ResultStat(stringRes(R.string.mk_game_time), formatTime(result.elapsedMillis))
         }
         Spacer(modifier = Modifier.height(12.dp))
-        Text("$playedAt · 말랑키", color = MalangCardSubMuted, fontSize = 12.sp)
+        Text("$playedAt · " + stringRes(R.string.mk_about_app_name), color = MalangCardSubMuted, fontSize = 12.sp)
     }
 }
 
@@ -745,7 +747,7 @@ private fun LineBreakdown(lines: List<LineRecord>, targets: List<String>) {
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("줄별 기록", color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(stringRes(R.string.mk_game_per_line), color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         lines.forEachIndexed { i, r ->
             val isSlowest = i == slowest && lines.size > 1
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -759,7 +761,8 @@ private fun LineBreakdown(lines: List<LineRecord>, targets: List<String>) {
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "%.1f초".format(durations[i] / 1000f) + if (r.errors > 0) " · 오타 ${r.errors}" else "",
+                        stringRes(R.string.mk_seconds_fmt).replace("{s}", "%.1f".format(durations[i] / 1000f)) +
+                            if (r.errors > 0) " · " + stringRes(R.string.mk_game_errors_n, "n" to r.errors) else "",
                         color = MalangSettingsSummary,
                         fontSize = 12.sp,
                     )
@@ -788,7 +791,7 @@ private fun LineBreakdown(lines: List<LineRecord>, targets: List<String>) {
         }
         if (lines.size > 1) {
             Text(
-                "가장 오래 걸린 줄을 연습하면 점수가 쑥 올라요.",
+                stringRes(R.string.mk_game_practice_tip),
                 color = MalangSettingsSummary,
                 fontSize = 12.sp,
             )
@@ -880,16 +883,16 @@ private suspend fun saveResultImage(context: Context, bitmap: Bitmap) {
     }
     saved.onSuccess { shareUri ->
         if (shareUri == null) {
-            Toast.makeText(context, "갤러리에 사진을 저장했어요.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.mkString(R.string.mk_game_saved), Toast.LENGTH_SHORT).show()
         } else {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "image/png"
                 putExtra(Intent.EXTRA_STREAM, shareUri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(intent, "사진 저장·공유").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(Intent.createChooser(intent, context.mkString(R.string.mk_game_share_title)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }.onFailure {
-        Toast.makeText(context, "사진을 저장하지 못했어요.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.mkString(R.string.mk_photo_save_failed), Toast.LENGTH_SHORT).show()
     }
 }

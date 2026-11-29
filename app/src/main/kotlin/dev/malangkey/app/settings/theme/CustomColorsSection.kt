@@ -45,6 +45,8 @@ import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import dev.patrickgold.jetpref.material.ui.JetPrefColorPicker
 import dev.patrickgold.jetpref.material.ui.rememberJetPrefColorPickerState
 import kotlinx.coroutines.launch
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 /** 표 한 줄에 놓이는 색 하나. [fallback]은 고르지 않았을 때 보이는 바탕 테마 색이다. */
 private class ColorSlot(val label: String, val pref: PreferenceData<Color>, val fallback: Color)
@@ -60,22 +62,22 @@ fun CustomColorsSection(basePalette: PreviewPalette) {
     val (specialBg, specialFg) = basePalette.colorsFor(KeyCode.SHIFT)
     val (enterBg, enterFg) = basePalette.colorsFor(KeyCode.ENTER)
     val rows = listOf(
-        "판" to listOf(ColorSlot("배경", m.customKeyboardBgColor, basePalette.background)),
-        "키" to listOf(
-            ColorSlot("배경", m.customKeyBgColor, basePalette.keyBackground),
-            ColorSlot("글자", m.customKeyTextColor, basePalette.keyForeground),
+        stringRes(R.string.mk_colors_board) to listOf(ColorSlot(stringRes(R.string.mk_colors_bg), m.customKeyboardBgColor, basePalette.background)),
+        stringRes(R.string.mk_colors_key) to listOf(
+            ColorSlot(stringRes(R.string.mk_colors_bg), m.customKeyBgColor, basePalette.keyBackground),
+            ColorSlot(stringRes(R.string.mk_colors_text), m.customKeyTextColor, basePalette.keyForeground),
         ),
-        "특수 키" to listOf(
-            ColorSlot("배경", m.customEnterKeyBgColor, specialBg),
-            ColorSlot("글자", m.customEnterKeyTextColor, specialFg),
+        stringRes(R.string.mk_colors_special_key) to listOf(
+            ColorSlot(stringRes(R.string.mk_colors_bg), m.customEnterKeyBgColor, specialBg),
+            ColorSlot(stringRes(R.string.mk_colors_text), m.customEnterKeyTextColor, specialFg),
         ),
-        "엔터" to listOf(
-            ColorSlot("배경", m.customRealEnterKeyBgColor, enterBg),
-            ColorSlot("글자", m.customRealEnterKeyTextColor, enterFg),
+        stringRes(R.string.mk_colors_enter) to listOf(
+            ColorSlot(stringRes(R.string.mk_colors_bg), m.customRealEnterKeyBgColor, enterBg),
+            ColorSlot(stringRes(R.string.mk_colors_text), m.customRealEnterKeyTextColor, enterFg),
         ),
-        "스마트바" to listOf(
-            ColorSlot("배경", m.customSmartbarBgColor, basePalette.background),
-            ColorSlot("아이콘", m.customSmartbarIconColor, basePalette.keyForeground),
+        stringRes(R.string.mk_colors_smartbar) to listOf(
+            ColorSlot(stringRes(R.string.mk_colors_bg), m.customSmartbarBgColor, basePalette.background),
+            ColorSlot(stringRes(R.string.mk_colors_icon), m.customSmartbarIconColor, basePalette.keyForeground),
         ),
     )
 
@@ -93,7 +95,7 @@ fun CustomColorsSection(basePalette: PreviewPalette) {
             }
         }
         Text(
-            "바꾼 색은 진하게 보여요. 안 바꾼 색은 지금 테마 색을 따라가요.",
+            stringRes(R.string.mk_colors_info),
             modifier = Modifier.padding(start = 4.dp, top = 8.dp),
             color = MalangSettingsSummary,
             fontSize = 12.sp,
@@ -119,7 +121,7 @@ private fun ColorRow(title: String, slots: List<ColorSlot>) {
             for (slot in slots) ColorChip(title = "$title ${slot.label}", slot = slot)
         }
         if (changed > 0) {
-            Text("바꿈 $changed", color = MalangSettingsSummary, fontSize = 11.sp)
+            Text(stringRes(R.string.mk_colors_changed, "n" to changed), color = MalangSettingsSummary, fontSize = 11.sp)
         }
     }
 }
@@ -160,12 +162,12 @@ private fun ColorChip(title: String, slot: ColorSlot) {
         val colorPickerState = rememberJetPrefColorPickerState(initColor = selectedColor)
         JetPrefAlertDialog(
             title = title,
-            confirmLabel = "선택",
+            confirmLabel = stringRes(R.string.mk_common_select),
             onConfirm = {
                 scope.launch { slot.pref.set(selectedColor) }
                 showDialog = false
             },
-            dismissLabel = "닫기",
+            dismissLabel = stringRes(R.string.mk_common_close),
             onDismiss = { showDialog = false },
         ) {
             Column {
@@ -180,7 +182,7 @@ private fun ColorChip(title: String, slot: ColorSlot) {
                             showDialog = false
                         },
                         modifier = Modifier.align(Alignment.End),
-                    ) { Text("테마 색으로 되돌리기", color = MalangSettingsSummary) }
+                    ) { Text(stringRes(R.string.mk_colors_reset), color = MalangSettingsSummary) }
                 }
             }
         }

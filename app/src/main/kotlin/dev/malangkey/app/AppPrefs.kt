@@ -95,7 +95,12 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val quickPhrases = string(
             key = "clipboard__quick_phrases",
-            default = """["안녕하세요!", "감사합니다.", "지금 가고 있어요.", "네, 알겠습니다.", "조금 늦을 것 같아요.", "연락 드릴게요!", "", "", "", "", "", "", "", "", ""]"""
+            // 처음 상용구는 기기 언어를 따른다. 일본어 기기는 일본어 문구로 시작한다.
+            default = if (java.util.Locale.getDefault().language == "ja") {
+                """["こんにちは！", "ありがとうございます。", "今向かっています。", "はい、わかりました。", "少し遅れそうです。", "あとで連絡します！", "", "", "", "", "", "", "", "", ""]"""
+            } else {
+                """["안녕하세요!", "감사합니다.", "지금 가고 있어요.", "네, 알겠습니다.", "조금 늦을 것 같아요.", "연락 드릴게요!", "", "", "", "", "", "", "", "", ""]"""
+            }
         )
         val quickPhraseTriggerKey = enum(
             key = "clipboard__quick_phrase_trigger_key",

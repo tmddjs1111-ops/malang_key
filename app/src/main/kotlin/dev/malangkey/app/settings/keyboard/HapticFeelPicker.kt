@@ -50,6 +50,8 @@ import dev.malangkey.ime.input.playKeyHaptic
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 /** 설정 화면에서 [feel] 진동을 타닥타닥 세 번 울려 타건하는 느낌을 바로 느껴 보게 한다. */
 internal suspend fun previewHaptic(vibrator: Vibrator?, feel: HapticFeel, strength: Float) {
@@ -84,8 +86,8 @@ fun HapticFeelPicker(enabled: Boolean, vibrator: Vibrator?) {
             .alpha(if (enabled) 1f else 0.4f),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("진동 느낌", color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text("눌러서 느껴 보고 고를 수 있어요.", color = MalangSettingsSummary, fontSize = 13.sp)
+        Text(stringRes(R.string.mk_haptic_picker_title), color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(stringRes(R.string.mk_haptic_picker_desc), color = MalangSettingsSummary, fontSize = 13.sp)
         for (pair in HapticFeel.entries.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (feel in pair) {
@@ -102,13 +104,13 @@ fun HapticFeelPicker(enabled: Boolean, vibrator: Vibrator?) {
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
-                            text = feel.label,
+                            text = stringRes(feel.label),
                             color = if (isSelected) MalangSettingsCard else MalangSettingsTitle,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = feel.description,
+                            text = stringRes(feel.description),
                             modifier = Modifier.fillMaxWidth(),
                             color = if (isSelected) MalangSettingsCard.copy(alpha = 0.85f) else MalangSettingsSummary,
                             fontSize = 12.sp,

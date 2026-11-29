@@ -281,37 +281,37 @@ fun BackupScreen() {
         }
     }
 
-    MalangSettingsScreen(title = "설정 백업", showTestInput = false) {
+    MalangSettingsScreen(title = stringRes(R.string.mk_backup_title), showTestInput = false) {
         MalangSettingsSection(
-            title = "저장 위치",
+            title = stringRes(R.string.mk_backup_destination),
             items = listOf(
                 {
                     RadioListItem(
                         onClick = { backupDestination = Backup.Destination.FILE_SYS },
                         selected = backupDestination == Backup.Destination.FILE_SYS,
-                        text = "휴대폰에 파일로 저장",
+                        text = stringRes(R.string.mk_backup_to_file),
                     )
                 },
                 {
                     RadioListItem(
                         onClick = { backupDestination = Backup.Destination.SHARE_INTENT },
                         selected = backupDestination == Backup.Destination.SHARE_INTENT,
-                        text = "다른 앱으로 공유",
+                        text = stringRes(R.string.mk_backup_share),
                     )
                 },
             ),
         )
         BackupFilesSelector(
             filesSelector = backupFilesSelector,
-            title = "백업할 항목",
+            title = stringRes(R.string.mk_backup_items),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MalangButton("취소", modifier = Modifier.weight(1f), primary = false) {
+            MalangButton(stringRes(R.string.mk_common_cancel), modifier = Modifier.weight(1f), primary = false) {
                 backupWorkspace?.close()
                 navController.popBackStack()
             }
             MalangButton(
-                "백업하기",
+                stringRes(R.string.mk_backup_do),
                 modifier = Modifier.weight(2f),
                 enabled = backupFilesSelector.atLeastOneSelected(),
             ) {
@@ -332,21 +332,21 @@ internal fun BackupFilesSelector(
         CheckboxListItem(
             onClick = { filesSelector.jetprefDatastore = !filesSelector.jetprefDatastore },
             checked = filesSelector.jetprefDatastore,
-            text = "설정값",
+            text = stringRes(R.string.mk_backup_item_prefs),
         )
       },
       {
         CheckboxListItem(
             onClick = { filesSelector.imeKeyboard = !filesSelector.imeKeyboard },
             checked = filesSelector.imeKeyboard,
-            text = "키보드 자판 확장",
+            text = stringRes(R.string.mk_backup_item_layouts),
         )
       },
       {
         CheckboxListItem(
             onClick = { filesSelector.imeTheme = !filesSelector.imeTheme },
             checked = filesSelector.imeTheme,
-            text = "테마",
+            text = stringRes(R.string.mk_backup_item_theme),
         )
       },
       {
@@ -368,7 +368,7 @@ internal fun BackupFilesSelector(
                 filesSelector.updateCheckboxState()
             },
             state = filesSelector.clipboardData.value,
-            text = "클립보드 기록",
+            text = stringRes(R.string.mk_backup_item_clipboard),
         )
 
 
@@ -378,7 +378,7 @@ internal fun BackupFilesSelector(
                 filesSelector.updateCheckboxState()
             },
             checked = filesSelector.clipboardTextItems,
-            text = "글자",
+            text = stringRes(R.string.mk_backup_item_text),
             isSecondaryListItem = true,
         )
         CheckboxListItem(
@@ -387,7 +387,7 @@ internal fun BackupFilesSelector(
                 filesSelector.updateCheckboxState()
             },
             checked = filesSelector.clipboardImageItems,
-            text = "사진",
+            text = stringRes(R.string.mk_backup_item_image),
             isSecondaryListItem = true,
         )
         CheckboxListItem(
@@ -396,7 +396,7 @@ internal fun BackupFilesSelector(
                 filesSelector.updateCheckboxState()
             },
             checked = filesSelector.clipboardVideoItems,
-            text = "동영상",
+            text = stringRes(R.string.mk_backup_item_video),
             isSecondaryListItem = true,
         )
         }

@@ -30,15 +30,18 @@ import dev.malangkey.ime.input.InputFeedbackActivationMode
 import dev.malangkey.ime.input.playKeyHaptic
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import org.florisboard.lib.android.systemVibratorOrNull
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
-private val ActivationModeEntries = listOf(
-    InputFeedbackActivationMode.IGNORE_SYSTEM_SETTINGS to "그래도 진동",
-    InputFeedbackActivationMode.RESPECT_SYSTEM_SETTINGS to "진동 안 함",
+@Composable
+private fun activationModeEntries() = listOf(
+    InputFeedbackActivationMode.IGNORE_SYSTEM_SETTINGS to stringRes(R.string.mk_fb_ignore_system),
+    InputFeedbackActivationMode.RESPECT_SYSTEM_SETTINGS to stringRes(R.string.mk_fb_respect_system),
 )
 
 
 @Composable
-fun InputFeedbackScreen() = MalangSettingsScreen(title = "소리·진동") {
+fun InputFeedbackScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_home_tile_feedback)) {
     val prefs by FlorisPreferenceStore
     val context = LocalContext.current
     val vibrator = context.systemVibratorOrNull()
@@ -47,20 +50,20 @@ fun InputFeedbackScreen() = MalangSettingsScreen(title = "소리·진동") {
     val isCustomHaptic = hapticEnabled
 
     MalangSettingsSection(
-        title = "소리",
+        title = stringRes(R.string.mk_fb_sound),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.inputFeedback.audioEnabled,
-                    title = "키 소리",
-                    summary = "키를 누를 때 소리를 내요. 휴대폰이 무음·진동 모드면 소리가 나지 않아요.",
+                    title = stringRes(R.string.mk_fb_key_sound),
+                    summary = stringRes(R.string.mk_fb_key_sound_summary),
                 )
             },
             { KeySoundPicker(enabled = audioEnabled) },
             {
                 MalangValueDialogRow(
                     prefs.inputFeedback.audioVolume,
-                    title = "소리 크기",
+                    title = stringRes(R.string.mk_fb_volume),
                     min = 1,
                     max = 100,
                     step = 1,
@@ -72,23 +75,23 @@ fun InputFeedbackScreen() = MalangSettingsScreen(title = "소리·진동") {
     )
 
     MalangSettingsSection(
-        title = "소리가 나는 동작",
+        title = stringRes(R.string.mk_fb_sound_actions),
         items = listOf(
-            { MalangSwitchRow(prefs.inputFeedback.audioFeatKeyPress, "키 누르기", enabled = audioEnabled) },
-            { MalangSwitchRow(prefs.inputFeedback.audioFeatKeyLongPress, "키 길게 누르기", enabled = audioEnabled) },
+            { MalangSwitchRow(prefs.inputFeedback.audioFeatKeyPress, stringRes(R.string.mk_fb_key_press), enabled = audioEnabled) },
+            { MalangSwitchRow(prefs.inputFeedback.audioFeatKeyLongPress, stringRes(R.string.mk_fb_key_long_press), enabled = audioEnabled) },
             {
                 MalangSwitchRow(
                     prefs.inputFeedback.audioFeatKeyRepeatedAction,
-                    title = "반복 입력",
-                    summary = "삭제 키를 누르고 있을 때처럼 반복되는 입력",
+                    title = stringRes(R.string.mk_fb_repeat),
+                    summary = stringRes(R.string.mk_fb_repeat_sound_summary),
                     enabled = audioEnabled,
                 )
             },
             {
                 MalangSwitchRow(
                     prefs.inputFeedback.audioFeatGestureMovingSwipe,
-                    title = "삭제 키 밀기",
-                    summary = "삭제 키를 밀어서 글자를 고를 때",
+                    title = stringRes(R.string.mk_fb_delete_swipe),
+                    summary = stringRes(R.string.mk_fb_delete_swipe_sound_summary),
                     enabled = audioEnabled,
                 )
             },
@@ -96,20 +99,20 @@ fun InputFeedbackScreen() = MalangSettingsScreen(title = "소리·진동") {
     )
 
     MalangSettingsSection(
-        title = "진동",
+        title = stringRes(R.string.mk_fb_vibration),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.inputFeedback.hapticEnabled,
-                    title = "키 진동",
-                    summary = "키를 누를 때 진동을 줘요.",
+                    title = stringRes(R.string.mk_fb_key_vibration),
+                    summary = stringRes(R.string.mk_fb_key_vibration_summary),
                 )
             },
             { HapticFeelPicker(enabled = isCustomHaptic, vibrator = vibrator) },
             {
                 MalangValueDialogRow(
                     prefs.inputFeedback.hapticVibrationIntensity,
-                    title = "진동 세기",
+                    title = stringRes(R.string.mk_fb_vibration_strength),
                     min = 1,
                     max = 100,
                     step = 1,
@@ -123,8 +126,8 @@ fun InputFeedbackScreen() = MalangSettingsScreen(title = "소리·진동") {
             {
                 MalangChoiceRow(
                     prefs.inputFeedback.hapticActivationMode,
-                    title = "휴대폰 '터치 시 진동'이 꺼져 있으면",
-                    entries = ActivationModeEntries,
+                    title = stringRes(R.string.mk_fb_system_haptics_off),
+                    entries = activationModeEntries(),
                     enabled = hapticEnabled,
                 )
             },
@@ -132,23 +135,23 @@ fun InputFeedbackScreen() = MalangSettingsScreen(title = "소리·진동") {
     )
 
     MalangSettingsSection(
-        title = "진동이 울리는 동작",
+        title = stringRes(R.string.mk_fb_vibration_actions),
         items = listOf(
-            { MalangSwitchRow(prefs.inputFeedback.hapticFeatKeyPress, "키 누르기", enabled = hapticEnabled) },
-            { MalangSwitchRow(prefs.inputFeedback.hapticFeatKeyLongPress, "키 길게 누르기", enabled = hapticEnabled) },
+            { MalangSwitchRow(prefs.inputFeedback.hapticFeatKeyPress, stringRes(R.string.mk_fb_key_press), enabled = hapticEnabled) },
+            { MalangSwitchRow(prefs.inputFeedback.hapticFeatKeyLongPress, stringRes(R.string.mk_fb_key_long_press), enabled = hapticEnabled) },
             {
                 MalangSwitchRow(
                     prefs.inputFeedback.hapticFeatKeyRepeatedAction,
-                    title = "반복 입력",
-                    summary = "삭제 키를 누르고 있을 때 지울 때마다 톡",
+                    title = stringRes(R.string.mk_fb_repeat),
+                    summary = stringRes(R.string.mk_fb_repeat_vibration_summary),
                     enabled = hapticEnabled,
                 )
             },
             {
                 MalangSwitchRow(
                     prefs.inputFeedback.hapticFeatGestureMovingSwipe,
-                    title = "삭제 키 밀기",
-                    summary = "삭제 키를 밀어서 글자를 고를 때 한 칸마다 톡",
+                    title = stringRes(R.string.mk_fb_delete_swipe),
+                    summary = stringRes(R.string.mk_fb_delete_swipe_vibration_summary),
                     enabled = hapticEnabled,
                 )
             },

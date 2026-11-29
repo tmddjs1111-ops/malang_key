@@ -75,6 +75,7 @@ import org.florisboard.lib.compose.stringRes
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.MaterialTheme
+import dev.malangkey.lib.mkString
 
 private val AllLanguagesLocale = FlorisLocale.from(language = "zz")
 private val UserDictionaryEntryToAdd = UserDictionaryEntry(id = 0, "", 255, null, null)
@@ -104,7 +105,7 @@ fun UserDictionaryScreen(type: UserDictionaryType) {
     }
 
     fun getDisplayNameForLocale(locale: FlorisLocale): String {
-        return if (locale == AllLanguagesLocale) "모든 언어" else locale.displayName()
+        return if (locale == AllLanguagesLocale) context.mkString(R.string.mk_dict_all_languages) else locale.displayName()
     }
 
     fun buildUi() {
@@ -135,16 +136,16 @@ fun UserDictionaryScreen(type: UserDictionaryType) {
                 UserDictionaryType.SYSTEM -> dictionaryManager.systemUserDictionaryDatabase()
             }
             if (db == null) {
-                context.showLongToastSync("사전을 열 수 없어 가져오지 못했어요.")
+                context.showLongToastSync(context.mkString(R.string.mk_dict_import_open_failed))
                 return@rememberLauncherForActivityResult
             }
             runCatching {
                 db.importCombinedList(context, uri)
             }.onSuccess {
                 buildUi()
-                context.showLongToastSync("사전을 가져왔어요.")
+                context.showLongToastSync(context.mkString(R.string.mk_dict_imported))
             }.onFailure { error ->
-                context.showLongToastSync("오류: ${error.localizedMessage}")
+                context.showLongToastSync(context.mkString(R.string.mk_common_error, "error" to error.localizedMessage))
             }
         },
     )
@@ -160,15 +161,15 @@ fun UserDictionaryScreen(type: UserDictionaryType) {
                 UserDictionaryType.SYSTEM -> dictionaryManager.systemUserDictionaryDatabase()
             }
             if (db == null) {
-                context.showLongToastSync("사전을 열 수 없어 내보내지 못했어요.")
+                context.showLongToastSync(context.mkString(R.string.mk_dict_export_open_failed))
                 return@rememberLauncherForActivityResult
             }
             runCatching {
                 db.exportCombinedList(context, uri)
             }.onSuccess {
-                context.showLongToastSync("사전을 내보냈어요.")
+                context.showLongToastSync(context.mkString(R.string.mk_dict_exported))
             }.onFailure { error ->
-                context.showLongToastSync("오류: ${error.localizedMessage}")
+                context.showLongToastSync(context.mkString(R.string.mk_common_error, "error" to error.localizedMessage))
             }
         },
     )
@@ -180,8 +181,8 @@ fun UserDictionaryScreen(type: UserDictionaryType) {
 
     MalangSettingsScreen(
         title = when (type) {
-            UserDictionaryType.FLORIS -> "말랑키 사전"
-            UserDictionaryType.SYSTEM -> "시스템 사전"
+            UserDictionaryType.FLORIS -> stringRes(R.string.mk_dict_malang)
+            UserDictionaryType.SYSTEM -> stringRes(R.string.mk_dict_system)
         },
         subtitle = currentLocale?.let { getDisplayNameForLocale(it) } ?: "User Dictionary",
         onBack = { if (currentLocale != null) closeLanguage() else navController.popBackStack() },
@@ -196,15 +197,15 @@ fun UserDictionaryScreen(type: UserDictionaryType) {
         MalangSettingsSection(
             items = listOfNotNull<@Composable () -> Unit>(
                 {
-                    MalangNavRow(title = "단어 추가", summary = "단어와 줄임말을 새로 등록해요.") {
+                    MalangNavRow(title = stringRes(R.string.mk_dict_add_word), summary = stringRes(R.string.mk_dict_add_word_summary)) {
                         userDictionaryEntryForDialog = UserDictionaryEntryToAdd
                     }
                 },
-                { MalangNavRow(title = "파일에서 가져오기") { importDictionary.launch("*/*") } },
-                { MalangNavRow(title = "파일로 내보내기") { exportDictionary.launch("my-personal-dictionary.clb") } },
+                { MalangNavRow(title = stringRes(R.string.mk_dict_import)) { importDictionary.launch("*/*") } },
+                { MalangNavRow(title = stringRes(R.string.mk_dict_export)) { exportDictionary.launch("my-personal-dictionary.clb") } },
                 if (type == UserDictionaryType.SYSTEM) {
                     {
-                        MalangNavRow(title = "안드로이드 사전 설정 열기") {
+                        MalangNavRow(title = stringRes(R.string.mk_dict_open_android)) {
                             context.launchActivity { it.action = SystemUserDictionaryUiIntentAction }
                         }
                     }
@@ -216,9 +217,9 @@ fun UserDictionaryScreen(type: UserDictionaryType) {
 
         val selectedLocale = currentLocale
         when {
-            selectedLocale == null && languageList.isEmpty() -> MalangInfoCard("아직 등록된 단어가 없어요.")
+            selectedLocale == null && languageList.isEmpty() -> MalangInfoCard(stringRes(R.string.mk_dict_empty))
             selectedLocale == null -> MalangSettingsSection(
-                title = "언어",
+                title = stringRes(R.string.mk_dict_language),
                 items = languageList.map { language ->
                     {
                         MalangNavRow(title = getDisplayNameForLocale(language)) {
@@ -229,14 +230,14 @@ fun UserDictionaryScreen(type: UserDictionaryType) {
                 },
             )
             else -> MalangSettingsSection(
-                title = "단어 ${wordList.size}개",
+                title = stringRes(R.string.mk_dict_word_count, "count" to wordList.size),
                 items = wordList.map { wordEntry ->
                     {
                         MalangNavRow(
                             title = wordEntry.word,
                             summary = buildString {
-                                append("빈도 ${wordEntry.freq}")
-                                wordEntry.shortcut?.let { append(" · 줄임말 $it") }
+                                append(stringRes(R.string.mk_dict_freq, "freq" to wordEntry.freq))
+                                wordEntry.shortcut?.let { append(" · " + stringRes(R.string.mk_dict_shortcut, "shortcut" to it)) }
                             },
                         ) {
                             userDictionaryEntryForDialog = wordEntry

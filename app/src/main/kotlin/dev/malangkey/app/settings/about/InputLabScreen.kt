@@ -17,6 +17,7 @@
 package dev.malangkey.app.settings.about
 
 import android.content.Context
+import androidx.annotation.StringRes
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedText
@@ -57,14 +58,17 @@ import dev.malangkey.app.apptheme.MalangSwitchRow
 import dev.malangkey.clipboardManager
 import dev.malangkey.ime.editor.InputDiagnostics
 import dev.patrickgold.jetpref.datastore.model.collectAsState as collectPrefAsState
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.lib.mkString
+import dev.malangkey.R
 
 /** 실험실 입력칸 종류. PASS 같은 보안 입력칸이 할 수 있는 행동을 하나씩 흉내 낸다. */
-private enum class LabField(val label: String, val description: String) {
-    NORMAL("보통 칸", "평범한 입력칸. 여기서 되는지 먼저 보세요."),
-    BLOCKED_READ("글 읽기 막은 칸", "앞 글자를 읽지 못하게 막은 칸 (보안 입력칸이 흔히 이렇게 해요)"),
-    PASSWORD("비밀번호 칸", "비밀번호 종류로 표시된 칸"),
-    BLOCKED_PASSWORD("글 읽기 막은 비밀번호 칸", "둘 다 한 칸"),
-    RAW("특수 칸 (TYPE_NULL)", "입력 종류를 알려 주지 않는 칸 (터미널·일부 보안 키패드)"),
+private enum class LabField(@StringRes val label: Int, @StringRes val description: Int) {
+    NORMAL(R.string.mk_lab_field_normal, R.string.mk_lab_field_normal_desc),
+    BLOCKED_READ(R.string.mk_lab_field_blocked_read, R.string.mk_lab_field_blocked_read_desc),
+    PASSWORD(R.string.mk_lab_field_password, R.string.mk_lab_field_password_desc),
+    BLOCKED_PASSWORD(R.string.mk_lab_field_blocked_password, R.string.mk_lab_field_blocked_password_desc),
+    RAW(R.string.mk_lab_field_raw, R.string.mk_lab_field_raw_desc),
 }
 
 /** 앞뒤 글을 읽지 못하게 막는 입력 연결. */
@@ -87,7 +91,7 @@ private fun createLabField(context: Context, field: LabField): EditText {
         context,
         blockRead = field == LabField.BLOCKED_READ || field == LabField.BLOCKED_PASSWORD,
     )
-    view.hint = "여기에 '손', '간' 을 쳐 보세요"
+    view.hint = context.mkString(R.string.mk_lab_hint)
     view.textSize = 18f
     view.setTextColor(android.graphics.Color.rgb(0x4A, 0x30, 0x28))
     view.setHintTextColor(android.graphics.Color.rgb(0xB0, 0x9A, 0x90))
@@ -108,7 +112,7 @@ private fun createLabField(context: Context, field: LabField): EditText {
  * 위: 진단 기록 켜기와 기록 보기. 아래: 보안 입력칸을 흉내 낸 실험용 입력칸들.
  */
 @Composable
-fun InputLabScreen() = MalangSettingsScreen(title = "입력칸 실험실", showTestInput = false) {
+fun InputLabScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_about_input_lab), showTestInput = false) {
     val prefs by FlorisPreferenceStore
     val context = LocalContext.current
     val clipboardManager by context.clipboardManager()
@@ -117,15 +121,13 @@ fun InputLabScreen() = MalangSettingsScreen(title = "입력칸 실험실", showT
     LaunchedEffect(diagnosticsOn) { InputDiagnostics.enabled = diagnosticsOn }
 
     MalangSettingsSection(
-        title = "진단 기록",
+        title = stringRes(R.string.mk_lab_section_log),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.devtools.inputDiagnostics,
-                    title = "진단 기록 켜기",
-                    summary = "켜 두고 다른 앱(PASS 등)에서 몇 글자 친 뒤 여기로 돌아와 기록을 보내 주세요. " +
-                        "친 글자가 기록에 남으니 진짜 이름·비밀번호 말고 '손' 같은 글자로 시험하세요. " +
-                        "기록은 이 폰 안에만 있고, 앱을 끄면 사라져요.",
+                    title = stringRes(R.string.mk_lab_log_enable),
+                    summary = stringRes(R.string.mk_lab_log_enable_summary),
                 )
             },
             {
@@ -134,21 +136,21 @@ fun InputLabScreen() = MalangSettingsScreen(title = "입력칸 실험실", showT
                         TextButton(onClick = {
                             try {
                                 clipboardManager.addNewPlaintext(lines.joinToString("\n"))
-                                Toast.makeText(context, "기록을 복사했어요.", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.mkString(R.string.mk_lab_log_copied), Toast.LENGTH_SHORT).show()
                             } catch (e: Throwable) {
-                                Toast.makeText(context, "복사하지 못했어요: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.mkString(R.string.mk_common_copy_failed, "error" to e.message), Toast.LENGTH_SHORT).show()
                             }
-                        }) { Text("기록 복사") }
-                        TextButton(onClick = { InputDiagnostics.clear() }) { Text("지우기") }
+                        }) { Text(stringRes(R.string.mk_lab_copy_log)) }
+                        TextButton(onClick = { InputDiagnostics.clear() }) { Text(stringRes(R.string.mk_lab_clear_log)) }
                     }
                     Text(
-                        "기록 ${lines.size}줄 (최근 것이 아래)",
+                        stringRes(R.string.mk_lab_log_count, "count" to lines.size),
                         color = MalangSettingsSummary,
                         fontSize = 12.sp,
                     )
                     SelectionContainer {
                         Text(
-                            text = if (lines.isEmpty()) "아직 기록이 없어요." else lines.takeLast(80).joinToString("\n"),
+                            text = if (lines.isEmpty()) stringRes(R.string.mk_lab_log_empty) else lines.takeLast(80).joinToString("\n"),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 6.dp)
@@ -168,12 +170,12 @@ fun InputLabScreen() = MalangSettingsScreen(title = "입력칸 실험실", showT
     )
 
     MalangSettingsSection(
-        title = "실험용 입력칸",
+        title = stringRes(R.string.mk_lab_section_fields),
         items = LabField.entries.map { field ->
             {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Text(field.label, color = MalangSettingsTitle, fontSize = 15.sp)
-                    Text(field.description, color = MalangSettingsSummary, fontSize = 12.sp)
+                    Text(stringRes(field.label), color = MalangSettingsTitle, fontSize = 15.sp)
+                    Text(stringRes(field.description), color = MalangSettingsSummary, fontSize = 12.sp)
                     AndroidView(
                         factory = { createLabField(it, field) },
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),

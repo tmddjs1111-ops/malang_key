@@ -81,6 +81,7 @@ import dev.malangkey.app.apptheme.MalangTestInputBar
 import dev.malangkey.app.apptheme.MalangToggle
 import dev.malangkey.app.settings.keyboard.KeyboardLanguageTabs
 import dev.malangkey.app.settings.keyboard.keyboardDisplayName
+import dev.malangkey.app.settings.keyboard.localizedLayoutLabel
 import android.content.Context
 import dev.malangkey.ime.core.Subtype
 import dev.malangkey.ime.core.SubtypePreset
@@ -96,6 +97,8 @@ import dev.malangkey.lib.compose.FlorisScreen
 import dev.malangkey.subtypeManager
 import kotlinx.coroutines.launch
 import dev.patrickgold.jetpref.datastore.model.collectAsState as collectPrefAsState
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 /**
  * 자판 목록이 비어 있으면 두벌식을 넣는다. 비어 있어도 키보드는 기본 자판으로 동작하지만,
@@ -114,12 +117,12 @@ internal fun ensureDefaultSubtype(context: Context) {
 }
 
 /** 키보드를 켜고 고른 뒤 이어지는 간단 설정 단계. */
-private enum class QuickStep(val title: String, val subtitle: String) {
-    LANGUAGE("언어·자판", "어떤 자판으로 입력할까요?"),
-    FEEDBACK("소리·진동", "키를 누를 때의 느낌을 골라주세요."),
-    SMARTBAR("스마트 바", "키보드 위 버튼 줄에 넣을 기능이에요."),
-    CLIPBOARD("클립보드·상용구", "자주 쓰는 문구를 빠르게 입력해요."),
-    THEME("테마·글꼴", "키보드 색과 글꼴을 골라주세요."),
+private enum class QuickStep(@androidx.annotation.StringRes val title: Int, @androidx.annotation.StringRes val subtitle: Int) {
+    LANGUAGE(R.string.mk_qs_step_language, R.string.mk_qs_step_language_sub),
+    FEEDBACK(R.string.mk_qs_step_feedback, R.string.mk_qs_step_feedback_sub),
+    SMARTBAR(R.string.mk_qs_step_smartbar, R.string.mk_qs_step_smartbar_sub),
+    CLIPBOARD(R.string.mk_qs_step_clipboard, R.string.mk_qs_step_clipboard_sub),
+    THEME(R.string.mk_qs_step_theme, R.string.mk_qs_step_theme_sub),
 }
 
 @Composable
@@ -155,9 +158,11 @@ fun QuickSetupScreen() = FlorisScreen {
 
         // 단계마다 아래 입력창에서 직접 해 보는 미션. 끝낸 단계는 진행 바에 체크가 찍힌다.
         val doneSteps = remember { mutableStateListOf<QuickStep>() }
+        val typoSentence = stringRes(R.string.mk_qs_typo_sentence)
+        val fixedSentence = stringRes(R.string.mk_qs_fixed_sentence)
         // 스마트 바 단계는 틀린 문장을 미리 써 둔다. 사용자는 고치기·복사·붙여넣기만 해 본다.
         var testText by remember(step) {
-            val initial = if (step == QuickStep.SMARTBAR) TypoSentence else ""
+            val initial = if (step == QuickStep.SMARTBAR) typoSentence else ""
             mutableStateOf(TextFieldValue(initial, TextRange(initial.length)))
         }
         var lastToggleAt by remember { mutableLongStateOf(0L) }
@@ -181,7 +186,7 @@ fun QuickSetupScreen() = FlorisScreen {
             testText = newValue
             when (step) {
                 QuickStep.SMARTBAR -> {
-                    val fixed = FixedSentence.replace(" ", "")
+                    val fixed = fixedSentence.replace(" ", "")
                     if (!typoFixed && new.replace(" ", "").contains(fixed) && newValue.composition == null) {
                         typoFixed = true
                         // 고친 문장을 골라 둔다. 바로 복사 버튼만 누르면 된다.
@@ -201,41 +206,41 @@ fun QuickSetupScreen() = FlorisScreen {
         }
 
         val triggerName = when (triggerKey) {
-            QuickPhraseTriggerKey.PERIOD -> "마침표(.)"
-            QuickPhraseTriggerKey.COMMA -> "쉼표(,)"
-            QuickPhraseTriggerKey.ENTER -> "엔터"
+            QuickPhraseTriggerKey.PERIOD -> stringRes(R.string.mk_qp_key_period)
+            QuickPhraseTriggerKey.COMMA -> stringRes(R.string.mk_qp_key_comma)
+            QuickPhraseTriggerKey.ENTER -> stringRes(R.string.mk_action_enter)
         }
         val mission: StepMission? = when (step) {
             QuickStep.LANGUAGE -> when {
                 subtypes.size < 2 -> StepMission(
-                    "자판을 하나 더 골라주세요",
-                    "두 개 이상이어야 스페이스바로 바꿔 쓸 수 있어요. 예: 영어 쿼티",
+                    stringRes(R.string.mk_qs_need_layout),
+                    stringRes(R.string.mk_qs_need_layout_desc),
                 )
-                layoutSwitched -> StepMission("자판 바꾸기 성공!", "스페이스바를 밀 때마다 다음 자판으로 넘어가요", "1 / 1", done = true)
+                layoutSwitched -> StepMission(stringRes(R.string.mk_qs_switched), stringRes(R.string.mk_qs_switched_desc), "1 / 1", done = true)
                 else -> StepMission(
-                    "스페이스바를 옆으로 밀어 자판을 바꿔 보세요",
-                    "지금 자판: ${subtypeName(activeSubtype, layouts)}",
+                    stringRes(R.string.mk_qs_switch_try),
+                    stringRes(R.string.mk_qs_current_layout, "name" to subtypeName(activeSubtype, layouts)),
                     "0 / 1",
                 )
             }
             QuickStep.SMARTBAR -> when {
                 !typoFixed -> StepMission(
-                    "‘말랑킬’을 ‘말랑키’로 고쳐 보세요",
-                    "반짝이는 ‹ 버튼으로 ‘킬’ 뒤로 가서 지우고 ‘키’를 써요",
+                    stringRes(R.string.mk_qs_typo_title),
+                    stringRes(R.string.mk_qs_typo_desc),
                     "1 / 3",
                 )
-                !copied -> StepMission("반짝이는 복사 버튼을 눌러 보세요", "고친 문장을 골라 뒀어요", "2 / 3")
+                !copied -> StepMission(stringRes(R.string.mk_qs_copy_try), stringRes(R.string.mk_qs_copy_desc), "2 / 3")
                 pasteCount < 5 -> StepMission(
-                    "반짝이는 붙여넣기 버튼을 5번 눌러 보세요",
-                    "복사한 문장이 뒤에 계속 붙어요",
+                    stringRes(R.string.mk_qs_paste_try),
+                    stringRes(R.string.mk_qs_paste_desc),
                     "$pasteCount / 5",
                 )
-                else -> StepMission("커서 · 복사 · 붙여넣기 완료!", "스마트 바 버튼은 아래에서 바꿀 수 있어요", "3 / 3", done = true)
+                else -> StepMission(stringRes(R.string.mk_qs_edit_done), stringRes(R.string.mk_qs_edit_done_desc), "3 / 3", done = true)
             }
             QuickStep.CLIPBOARD -> if (phraseInserted) {
-                StepMission("상용구 넣기 성공!", "문구는 아래 표에서 바로 바꿀 수 있어요", "1 / 1", done = true)
+                StepMission(stringRes(R.string.mk_qs_phrase_done), stringRes(R.string.mk_qs_phrase_done_desc), "1 / 1", done = true)
             } else {
-                StepMission("$triggerName 키를 꾹 눌러 상용구를 넣어 보세요", "표가 뜨면 원하는 칸으로 밀고 손을 떼요", "0 / 1")
+                StepMission(stringRes(R.string.mk_qs_phrase_try, "key" to triggerName), stringRes(R.string.mk_qs_phrase_try_desc), "0 / 1")
             }
             else -> null
         }
@@ -287,7 +292,7 @@ fun QuickSetupScreen() = FlorisScreen {
                 // 건너뛰기는 이 단계만 넘긴다. 자판을 두 개 이상 고르기 전에는 넘길 수 없다.
                 val canSkip = subtypes.size >= 2
                 Text(
-                    "건너뛰기",
+                    stringRes(R.string.mk_common_skip),
                     modifier = Modifier
                         .alpha(if (canSkip) 1f else 0.35f)
                         .clip(RoundedCornerShape(12.dp))
@@ -328,8 +333,8 @@ fun QuickSetupScreen() = FlorisScreen {
                 }
             }
             Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp)) {
-                Text(step.title, color = MalangDarkCard, fontSize = 28.sp, lineHeight = 32.sp, fontFamily = JuaFontFamily)
-                Text(step.subtitle, color = MalangSettingsSummary, fontSize = 14.sp)
+                Text(stringRes(step.title), color = MalangDarkCard, fontSize = 28.sp, lineHeight = 32.sp, fontFamily = JuaFontFamily)
+                Text(stringRes(step.subtitle), color = MalangSettingsSummary, fontSize = 14.sp)
             }
 
             Column(
@@ -356,10 +361,10 @@ fun QuickSetupScreen() = FlorisScreen {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (stepIndex > 0) {
-                    MalangButton("이전", primary = false, modifier = Modifier.weight(1f)) { stepIndex-- }
+                    MalangButton(stringRes(R.string.mk_common_prev), primary = false, modifier = Modifier.weight(1f)) { stepIndex-- }
                 }
                 MalangButton(
-                    if (isLast) "시작하기" else "다음",
+                    if (isLast) stringRes(R.string.mk_qs_start) else stringRes(R.string.mk_common_next),
                     primary = true,
                     // 자판은 두 개 이상 골라야 넘어간다. 미션은 해 보지 않아도 넘어갈 수 있다.
                     enabled = !(step == QuickStep.LANGUAGE && subtypes.size < 2),
@@ -390,7 +395,7 @@ private fun ColumnScope.LanguageStep(onToggle: () -> Unit) {
         if (presets.isNotEmpty()) ensureDefaultSubtype(context)
     }
 
-    MalangInfoCard("자판을 두 개 이상 골라주세요. 스페이스바를 좌우로 밀어서 바꿔 쓸 수 있어요.")
+    MalangInfoCard(stringRes(R.string.mk_qs_language_info))
 
     KeyboardLayoutPicker(onToggle)
 }
@@ -420,9 +425,10 @@ internal fun ColumnScope.KeyboardLayoutPicker(onToggle: () -> Unit = {}) {
         keyboardManager.resources.anyChangedVersion.value += 1
     }
 
+    @Composable
     fun layoutName(preset: SubtypePreset): String {
         val layoutLabel = layouts[LayoutType.CHARACTERS]?.get(preset.preferred.characters)?.label
-        return keyboardDisplayName(preset.locale, layoutLabel).substringAfterLast(" - ")
+        return keyboardDisplayName(preset.locale, localizedLayoutLabel(layoutLabel)).substringAfterLast(" - ")
     }
 
     KeyboardLanguageTabs(presets, isEnabled) { group ->
@@ -521,15 +527,15 @@ private fun FeedbackStep() {
     val audioEnabled by prefs.inputFeedback.audioEnabled.collectPrefAsState()
     MalangSettingsSection(
         items = listOf(
-            { MalangSwitchRow(prefs.inputFeedback.audioEnabled, "키 소리", "키를 누를 때 소리를 내요.") },
+            { MalangSwitchRow(prefs.inputFeedback.audioEnabled, stringRes(R.string.mk_fb_key_sound), stringRes(R.string.mk_qs_key_sound_summary)) },
             { KeySoundPicker(enabled = audioEnabled) },
-            { MalangSwitchRow(prefs.inputFeedback.hapticEnabled, "키 진동", "키를 누를 때 진동을 줘요.") },
-            { MalangSwitchRow(prefs.keyboard.popupEnabled, "키 팝업", "누른 글자를 키 위에 크게 보여 줘요.") },
-            { MalangSwitchRow(prefs.keyboard.numberRow, "숫자 행 표시", "키보드 맨 위에 숫자 줄을 항상 보여 줘요.") },
+            { MalangSwitchRow(prefs.inputFeedback.hapticEnabled, stringRes(R.string.mk_fb_key_vibration), stringRes(R.string.mk_fb_key_vibration_summary)) },
+            { MalangSwitchRow(prefs.keyboard.popupEnabled, stringRes(R.string.mk_kb_key_popup), stringRes(R.string.mk_kb_key_popup_summary)) },
+            { MalangSwitchRow(prefs.keyboard.numberRow, stringRes(R.string.mk_qs_number_row), stringRes(R.string.mk_qs_number_row_summary)) },
         ),
     )
     Text(
-        "아래 입력창에서 바로 눌러보며 확인해 보세요. 소리 크기와 진동 세기는 소리·진동 설정에서 조절할 수 있어요.",
+        stringRes(R.string.mk_qs_feedback_info),
         color = MalangSettingsSummary,
         fontSize = 13.sp,
         lineHeight = 19.sp,
@@ -548,15 +554,15 @@ private fun SmartbarStep() {
         }
     }
 
-    MalangInfoCard("처음에는 붙여넣기 · 복사 · 이모지 · ← · → 가 들어 있어요. 대부분 이대로 쓰시는 걸 추천해요!")
+    MalangInfoCard(stringRes(R.string.mk_qs_smartbar_info))
     MalangSettingsSection(
         items = listOf(
-            { MalangSwitchRow(prefs.smartbar.enabled, "스마트 바 사용", "키보드 위에 기능 버튼 줄을 보여 줘요.") },
+            { MalangSwitchRow(prefs.smartbar.enabled, stringRes(R.string.mk_sb_use), stringRes(R.string.mk_qs_sb_use_summary)) },
             {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-                    Text("버튼 바꾸기", color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(stringRes(R.string.mk_qs_change_buttons), color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "위 칸을 누르면 비우고, 아래 기능을 누르면 빈 칸에 들어가요.",
+                        stringRes(R.string.mk_sb_slot_edit_desc),
                         modifier = Modifier.padding(top = 6.dp),
                         color = MalangSettingsSummary,
                         fontSize = 13.sp,
@@ -565,7 +571,7 @@ private fun SmartbarStep() {
                 }
             },
             {
-                MalangNavRow(title = "추천 구성으로 되돌리기", summary = "붙여넣기 · 복사 · 이모지 · ← · →") {
+                MalangNavRow(title = stringRes(R.string.mk_qs_reset_buttons), summary = stringRes(R.string.mk_qs_reset_buttons_summary)) {
                     scope.launch {
                         prefs.smartbar.malangSlots.set(prefs.smartbar.malangSlots.default)
                         prefs.smartbar.malangSlotsCount.set(prefs.smartbar.malangSlotsCount.default)
@@ -581,25 +587,24 @@ private fun ClipboardStep() {
     val prefs by FlorisPreferenceStore
     val triggerKey by prefs.clipboard.quickPhraseTriggerKey.collectPrefAsState()
     val triggerName = when (triggerKey) {
-        QuickPhraseTriggerKey.PERIOD -> "마침표(.)"
-        QuickPhraseTriggerKey.COMMA -> "쉼표(,)"
-        QuickPhraseTriggerKey.ENTER -> "엔터"
+        QuickPhraseTriggerKey.PERIOD -> stringRes(R.string.mk_qp_key_period)
+        QuickPhraseTriggerKey.COMMA -> stringRes(R.string.mk_qp_key_comma)
+        QuickPhraseTriggerKey.ENTER -> stringRes(R.string.mk_action_enter)
     }
 
     MalangInfoCard(
-        "상용구: $triggerName 키를 길게 누르면 \"감사합니다.\", \"지금 가고 있어요.\" 같은 문구 표가 떠요. " +
-            "원하는 칸에서 손을 떼면 바로 입력돼요. 문구는 아래 표에서 바로 바꿀 수 있어요."
+        stringRes(R.string.mk_qs_clipboard_info, "key" to triggerName)
     )
     MalangSettingsSection(
         items = listOf(
             {
                 MalangChoiceRow(
                     prefs.clipboard.quickPhraseTriggerKey,
-                    title = "상용구 호출 키",
+                    title = stringRes(R.string.mk_qp_trigger_key),
                     entries = listOf(
-                        QuickPhraseTriggerKey.PERIOD to "마침표(.)",
-                        QuickPhraseTriggerKey.COMMA to "쉼표(,)",
-                        QuickPhraseTriggerKey.ENTER to "엔터(Enter)",
+                        QuickPhraseTriggerKey.PERIOD to stringRes(R.string.mk_qp_key_period),
+                        QuickPhraseTriggerKey.COMMA to stringRes(R.string.mk_qp_key_comma),
+                        QuickPhraseTriggerKey.ENTER to stringRes(R.string.mk_qp_key_enter),
                     ),
                 )
             },
@@ -625,7 +630,7 @@ private fun ThemeStep() {
 
     PreviewGrid(themes) { theme, modifier ->
         PreviewCard(
-            title = theme.name,
+            title = stringRes(theme.nameRes),
             checked = isMalangThemeSelected(theme, mode, dayThemeId, nightThemeId),
             modifier = modifier,
             onClick = { scope.launch { applyMalangTheme(prefs, theme) } },
@@ -635,7 +640,7 @@ private fun ThemeStep() {
     }
     MalangSettingsSection(items = listOf({ KeyboardFontPicker() }))
     Text(
-        "배경 사진, 외곽선 같은 자세한 꾸미기는 메인 화면의 테마 탭에서 할 수 있어요.",
+        stringRes(R.string.mk_qs_theme_info),
         color = MalangSettingsSummary,
         fontSize = 13.sp,
         lineHeight = 19.sp,
@@ -656,8 +661,6 @@ private fun CheckRow(title: String, checked: Boolean, onToggle: () -> Unit) {
     }
 }
 
-private const val TypoSentence = "안녕하세요 말랑킬 입니다"
-private const val FixedSentence = "안녕하세요 말랑키 입니다"
 private val MissionGreen = Color(0xFF3E9B5F)
 
 /** 단계 아래 입력창에서 해 보는 미션 한 줄. [badge]는 오른쪽의 진행 표시("2 / 5"). */
@@ -684,12 +687,13 @@ private fun clipboardText(context: Context): String? {
     return clip.getItemAt(0).coerceToText(context)?.toString()
 }
 
+@Composable
 private fun subtypeName(
     subtype: Subtype,
     layouts: Map<LayoutType, Map<ExtensionComponentName, LayoutArrangementComponent>>,
 ): String {
     val label = layouts[LayoutType.CHARACTERS]?.get(subtype.layoutMap.characters)?.label
-    return keyboardDisplayName(subtype.primaryLocale, label)
+    return keyboardDisplayName(subtype.primaryLocale, localizedLayoutLabel(label))
 }
 
 @Composable

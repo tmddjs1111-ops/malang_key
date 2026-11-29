@@ -40,24 +40,28 @@ import dev.malangkey.ime.text.key.KeyHintMode
 import dev.patrickgold.jetpref.datastore.model.PreferenceData
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
-private val HintModeEntries = listOf(
-    KeyHintMode.HINT_PRIORITY to "힌트 우선",
-    KeyHintMode.ACCENT_PRIORITY to "악센트 우선",
-    KeyHintMode.SMART_PRIORITY to "스마트 우선",
+@Composable
+private fun hintModeEntries() = listOf(
+    KeyHintMode.HINT_PRIORITY to stringRes(R.string.mk_kb_hint_priority),
+    KeyHintMode.ACCENT_PRIORITY to stringRes(R.string.mk_kb_accent_priority),
+    KeyHintMode.SMART_PRIORITY to stringRes(R.string.mk_kb_smart_priority),
 )
 
 /** 천지인 등으로 치다가 폴더블을 펼치거나 가로로 돌렸을 때 바꿔 쓸 한글 자판. */
-private val WideScreenKoreanLayoutEntries = listOf(
-    "" to "바꾸지 않음",
-    "korean" to "두벌식 (쿼티)",
-    "korean_cheonjiin_16" to "천지인",
-    "korean_sky_vega" to "연타형",
-    "korean_naratgul" to "획추가형",
+@Composable
+private fun wideScreenKoreanLayoutEntries() = listOf(
+    "" to stringRes(R.string.mk_kb_no_change),
+    "korean" to stringRes(R.string.mk_layout_dubeolsik),
+    "korean_cheonjiin_16" to stringRes(R.string.mk_layout_cheonjiin),
+    "korean_sky_vega" to stringRes(R.string.mk_layout_sky_vega),
+    "korean_naratgul" to stringRes(R.string.mk_layout_naratgul),
 )
 
 @Composable
-fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
+fun KeyboardScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_kb_title)) {
     val prefs by FlorisPreferenceStore
     val navController = LocalNavController.current
     val numberRow by prefs.keyboard.numberRow.collectAsState()
@@ -65,37 +69,37 @@ fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
     val gridWideCompact by prefs.keyboard.gridWideCompact.collectAsState()
 
     MalangSettingsSection(
-        title = "키보드 언어 및 레이아웃",
+        title = stringRes(R.string.mk_kb_lang_layout),
         items = listOf(
             {
                 MalangNavRow(
-                    title = "키보드 언어 및 레이아웃",
+                    title = stringRes(R.string.mk_kb_lang_layout),
                     onClick = { navController.navigate(Routes.Settings.KeyboardSelection) },
                 )
             },
             {
                 MalangNavRow(
-                    title = "내 키보드 순서",
+                    title = stringRes(R.string.mk_kb_order),
                     onClick = { navController.navigate(Routes.Settings.KeyboardOrder) },
                 )
             },
             {
                 MalangNavRow(
-                    title = "입력 및 수정",
-                    summary = "자동 대문자, 단어 추천, 사용자 사전",
+                    title = stringRes(R.string.mk_kb_typing),
+                    summary = stringRes(R.string.mk_kb_typing_summary),
                     onClick = { navController.navigate(Routes.Settings.Typing) },
                 )
             },
             {
                 MalangSwitchRow(
                     prefs.keyboard.numberRow,
-                    title = "숫자 행",
-                    summary = "맨 위에 1~0 줄을 보여 줘요.",
+                    title = stringRes(R.string.mk_kb_number_row),
+                    summary = stringRes(R.string.mk_kb_number_row_summary),
                 )
             },
             {
                 HintModeRow(
-                    title = "힌트 숫자 행",
+                    title = stringRes(R.string.mk_kb_hint_number_row),
                     enabledPref = prefs.keyboard.hintedNumberRowEnabled,
                     modePref = prefs.keyboard.hintedNumberRowMode,
                     enabled = !numberRow,
@@ -103,7 +107,7 @@ fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
             },
             {
                 HintModeRow(
-                    title = "힌트 기호",
+                    title = stringRes(R.string.mk_kb_hint_symbols),
                     enabledPref = prefs.keyboard.hintedSymbolsEnabled,
                     modePref = prefs.keyboard.hintedSymbolsMode,
                 )
@@ -111,11 +115,11 @@ fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
             {
                 MalangChoiceRow(
                     prefs.keyboard.spaceBarMode,
-                    title = "스페이스바에 표시",
+                    title = stringRes(R.string.mk_kb_space_bar_display),
                     entries = listOf(
-                        SpaceBarMode.NOTHING to "빈 공간",
-                        SpaceBarMode.CURRENT_LANGUAGE to "현재 언어 표시",
-                        SpaceBarMode.SPACE_BAR_KEY to "스페이스바 텍스트 표시",
+                        SpaceBarMode.NOTHING to stringRes(R.string.mk_kb_space_nothing),
+                        SpaceBarMode.CURRENT_LANGUAGE to stringRes(R.string.mk_kb_space_language),
+                        SpaceBarMode.SPACE_BAR_KEY to stringRes(R.string.mk_kb_space_text),
                     ),
                 )
             },
@@ -123,12 +127,12 @@ fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
     )
 
     MalangSettingsSection(
-        title = "레이아웃",
+        title = stringRes(R.string.mk_kb_layout),
         items = listOf(
             {
                 MalangNavRow(
-                    title = "레이아웃",
-                    summary = "키보드·스마트 바 높이, 글자 크기, 키 간격",
+                    title = stringRes(R.string.mk_kb_layout),
+                    summary = stringRes(R.string.mk_kb_layout_summary),
                     onClick = { navController.navigate(Routes.Settings.KeyboardLayout) },
                 )
             },
@@ -136,27 +140,26 @@ fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
     )
 
     MalangSettingsSection(
-        title = "기타 설정",
+        title = stringRes(R.string.mk_kb_misc),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.keyboard.popupEnabled,
-                    title = "키 팝업",
-                    summary = "누른 글자를 키 위에 크게 보여 줘요.",
+                    title = stringRes(R.string.mk_kb_key_popup),
+                    summary = stringRes(R.string.mk_kb_key_popup_summary),
                 )
             },
             {
                 MalangSwitchRow(
                     prefs.keyboard.mergeHintPopupsEnabled,
-                    title = "힌트 팝업 합치기",
-                    summary = "힌트가 있는 키를 길게 누르면 비슷한 기호도 함께 보여 줘요. " +
-                        "예: ㅂ(1)을 길게 누르면 1과 함께 ¹ ½ ⅓ 도 나와요.",
+                    title = stringRes(R.string.mk_kb_merge_hint_popups),
+                    summary = stringRes(R.string.mk_kb_merge_hint_popups_summary),
                 )
             },
             {
                 MalangValueDialogRow(
                     prefs.keyboard.longPressDelay,
-                    title = "길게 누르기 시간",
+                    title = stringRes(R.string.mk_kb_long_press_delay),
                     min = 100,
                     max = 700,
                     step = 10,
@@ -167,23 +170,23 @@ fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
     )
 
     MalangSettingsSection(
-        title = "폴더블·가로 화면",
+        title = stringRes(R.string.mk_kb_foldable),
         items = listOf(
             {
                 MalangChoiceRow(
                     prefs.keyboard.wideScreenKoreanLayout,
-                    title = "펼쳤을 때 한글 자판",
-                    entries = WideScreenKoreanLayoutEntries,
+                    title = stringRes(R.string.mk_kb_wide_korean_layout),
+                    entries = wideScreenKoreanLayoutEntries(),
                 )
             },
             {
                 MalangChoiceRow(
                     prefs.keyboard.wideScreenCondition,
-                    title = "바꿔 쓸 때",
+                    title = stringRes(R.string.mk_kb_wide_condition),
                     entries = listOf(
-                        WideScreenCondition.UNFOLDED_OR_LANDSCAPE to "펼쳤을 때·가로 화면일 때",
-                        WideScreenCondition.UNFOLDED_ONLY to "펼쳤을 때만",
-                        WideScreenCondition.LANDSCAPE_ONLY to "가로 화면일 때만",
+                        WideScreenCondition.UNFOLDED_OR_LANDSCAPE to stringRes(R.string.mk_kb_wide_unfolded_or_landscape),
+                        WideScreenCondition.UNFOLDED_ONLY to stringRes(R.string.mk_kb_wide_unfolded_only),
+                        WideScreenCondition.LANDSCAPE_ONLY to stringRes(R.string.mk_kb_wide_landscape_only),
                     ),
                     enabled = wideScreenKoreanLayout.isNotEmpty(),
                 )
@@ -191,30 +194,29 @@ fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
             {
                 MalangSwitchRow(
                     prefs.keyboard.splitWhenUnfolded,
-                    title = "펼쳤을 때 쿼티 자판 나누기",
-                    summary = "가운데에서 나눠 양손으로 치기 쉽게 해요. 태블릿에도 적용돼요.",
+                    title = stringRes(R.string.mk_kb_split_unfolded),
+                    summary = stringRes(R.string.mk_kb_split_unfolded_summary),
                 )
             },
             {
                 MalangSwitchRow(
                     prefs.keyboard.splitWhenFolded,
-                    title = "접었을 때도 나누기",
-                    summary = "일반 폰 화면에서도 나눠요.",
+                    title = stringRes(R.string.mk_kb_split_folded),
+                    summary = stringRes(R.string.mk_kb_split_folded_summary),
                 )
             },
-            { MalangSliderRow(prefs.keyboard.splitGapPercent, "가운데 간격", min = 10, max = 35) },
+            { MalangSliderRow(prefs.keyboard.splitGapPercent, stringRes(R.string.mk_kb_split_gap), min = 10, max = 35) },
             {
                 MalangSwitchRow(
                     prefs.keyboard.gridWideCompact,
-                    title = "격자 자판 좁히기 (천지인·20키)",
-                    summary = "펼치거나 가로로 돌리면 한 손 키보드처럼 좁혀서 한쪽에 둬요. " +
-                        "빈 쪽의 화살표 버튼으로 옮기고, 넓히기 버튼으로 원래 너비로 돌릴 수 있어요.",
+                    title = stringRes(R.string.mk_kb_grid_compact),
+                    summary = stringRes(R.string.mk_kb_grid_compact_summary),
                 )
             },
             {
                 MalangSliderRow(
                     prefs.keyboard.gridWideWidthPercent,
-                    "좁힌 자판 너비",
+                    stringRes(R.string.mk_kb_grid_compact_width),
                     min = 30,
                     max = 90,
                     step = 5,
@@ -224,11 +226,11 @@ fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
             {
                 MalangChoiceRow(
                     prefs.keyboard.gridWideAlignment,
-                    title = "좁힌 자판 위치",
+                    title = stringRes(R.string.mk_kb_grid_compact_position),
                     entries = listOf(
-                        GridWideAlignment.LEFT to "왼쪽",
-                        GridWideAlignment.CENTER to "가운데",
-                        GridWideAlignment.RIGHT to "오른쪽",
+                        GridWideAlignment.LEFT to stringRes(R.string.mk_common_left),
+                        GridWideAlignment.CENTER to stringRes(R.string.mk_common_center),
+                        GridWideAlignment.RIGHT to stringRes(R.string.mk_common_right),
                     ),
                     enabled = gridWideCompact,
                 )
@@ -237,19 +239,19 @@ fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
     )
 
     MalangSettingsSection(
-        title = "백업 및 복원",
+        title = stringRes(R.string.mk_kb_backup_restore),
         items = listOf(
             {
                 MalangNavRow(
-                    title = "설정 백업",
-                    summary = "키보드·테마 설정을 파일로 저장해요.",
+                    title = stringRes(R.string.mk_backup_title),
+                    summary = stringRes(R.string.mk_kb_backup_summary),
                     onClick = { navController.navigate(Routes.Settings.Backup) },
                 )
             },
             {
                 MalangNavRow(
-                    title = "설정 복원",
-                    summary = "백업 파일에서 설정을 불러와요.",
+                    title = stringRes(R.string.mk_restore_title),
+                    summary = stringRes(R.string.mk_kb_restore_summary),
                     onClick = { navController.navigate(Routes.Settings.Restore) },
                 )
             },
@@ -257,12 +259,12 @@ fun KeyboardScreen() = MalangSettingsScreen(title = "키보드 설정") {
     )
 
     MalangSettingsSection(
-        title = "앱 정보",
+        title = stringRes(R.string.mk_common_app_info),
         items = listOf(
             {
                 MalangNavRow(
-                    title = "앱 정보 · 라이선스",
-                    summary = "버전, 개인정보처리방침, 오픈소스 라이선스",
+                    title = stringRes(R.string.mk_kb_about),
+                    summary = stringRes(R.string.mk_kb_about_summary),
                     onClick = { navController.navigate(Routes.Settings.About) },
                 )
             },
@@ -287,14 +289,14 @@ private fun HintModeRow(
     MalangSwitchRow(
         enabledPref,
         title = title,
-        summary = HintModeEntries.firstOrNull { it.first == mode }?.second ?: "사용 안 함",
+        summary = hintModeEntries().firstOrNull { it.first == mode }?.second ?: stringRes(R.string.mk_kb_not_used),
         enabled = enabled,
         onRowClick = { open = true },
     )
     if (open) {
         MalangChoiceDialog(
             title = title,
-            entries = HintModeEntries,
+            entries = hintModeEntries(),
             selected = mode,
             onSelect = { scope.launch { modePref.set(it) } },
             onDismiss = { open = false },

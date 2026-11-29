@@ -54,6 +54,8 @@ import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 /**
  * 키 소리 종류 고르기. 칸을 누르면 그 소리로 바뀌고 바로 한 번 들려 준다.
@@ -91,8 +93,8 @@ fun KeySoundPicker(enabled: Boolean) {
             .alpha(if (enabled) 1f else 0.4f),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("소리 종류", color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text("눌러서 들어보고 고를 수 있어요.", color = MalangSettingsSummary, fontSize = 13.sp)
+        Text(stringRes(R.string.mk_sound_picker_title), color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(stringRes(R.string.mk_sound_picker_desc), color = MalangSettingsSummary, fontSize = 13.sp)
         for (pair in KeySoundStyle.entries.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (style in pair) {
@@ -108,7 +110,7 @@ fun KeySoundPicker(enabled: Boolean) {
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = style.label,
+                            text = stringRes(style.label),
                             color = if (isSelected) MalangSettingsCard else MalangSettingsTitle,
                             fontSize = 14.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,

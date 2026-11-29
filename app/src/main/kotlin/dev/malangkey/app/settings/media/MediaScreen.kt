@@ -26,71 +26,70 @@ import dev.malangkey.app.apptheme.MalangSwitchRow
 import dev.malangkey.app.apptheme.MalangValueDialogRow
 import dev.malangkey.ime.media.emoji.EmojiHistory
 import dev.patrickgold.jetpref.datastore.model.collectAsState
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
-private fun maxSizeLabel(size: Int): String =
-    if (size == EmojiHistory.MaxSizeUnlimited) "무제한" else "${size}개"
 
 /**
  * 이모지 설정. 이모지를 쓰는 곳이 세 군데라 쓰는 순서대로(패널 → 단어 추천 → 스페이스바 검색) 나누고,
  * 각 묶음 이름에 어디서 쓰는지를 적는다. 정렬 방식·시작 글자 수 같은 세부 설정은 기본값 그대로 두고 숨긴다.
  */
 @Composable
-fun MediaScreen() = MalangSettingsScreen(title = "이모지") {
+fun MediaScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_home_tile_emoji)) {
     val prefs by FlorisPreferenceStore
     val searchEnabled by prefs.keyboard.emoticonSuggestionEnabled.collectAsState()
     val historyEnabled by prefs.emoji.historyEnabled.collectAsState()
     val suggestionEnabled by prefs.emoji.suggestionEnabled.collectAsState()
 
     MalangInfoCard(
-        "이모지는 세 곳에서 쓸 수 있어요.\n" +
-            "① 키보드 위 😊 버튼: 이모지 패널이 열려요.\n" +
-            "② 단어를 치면: 위 줄에 어울리는 이모지가 떠요. (사랑 → 😍)\n" +
-            "③ 스페이스바를 길게 누르면: 이모티콘·꾸밈 글씨 검색창이 열려요."
+        stringRes(R.string.mk_media_info)
     )
 
     MalangSettingsSection(
-        title = "① 이모지 패널 (😊 버튼)",
+        title = stringRes(R.string.mk_media_panel),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.emoji.historyEnabled,
-                    title = "최근 쓴 이모지 모아 보기",
-                    summary = "패널 맨 앞 탭에 최근에 쓴 이모지를 모아 둬요. 길게 누르면 고정하거나 지울 수 있어요.",
+                    title = stringRes(R.string.mk_media_history),
+                    summary = stringRes(R.string.mk_media_history_summary),
                 )
             },
             {
                 MalangValueDialogRow(
                     prefs.emoji.historyRecentMaxSize,
-                    title = "최근 이모지 개수",
+                    title = stringRes(R.string.mk_media_history_size),
                     min = 0,
                     max = 180,
                     step = 10,
-                    unit = "개",
+                    unit = stringRes(R.string.mk_count_unit),
                     enabled = historyEnabled,
-                    valueLabel = ::maxSizeLabel,
+                    valueLabel = (stringRes(R.string.mk_media_unlimited) to stringRes(R.string.mk_count_fmt)).let { (unlimited, fmt) ->
+                        { size: Int -> if (size == EmojiHistory.MaxSizeUnlimited) unlimited else fmt.replace("{n}", "$size") }
+                    },
                 )
             },
         ),
     )
 
     MalangSettingsSection(
-        title = "② 단어로 이모지 추천",
+        title = stringRes(R.string.mk_media_suggest_section),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.emoji.suggestionEnabled,
-                    title = "이모지 추천",
-                    summary = "단어를 치면 키보드 위 줄에 어울리는 이모지가 떠요. 누르면 단어 뒤에 붙어요. (사랑 → 사랑😍)",
+                    title = stringRes(R.string.mk_media_suggest),
+                    summary = stringRes(R.string.mk_media_suggest_summary),
                 )
             },
             {
                 MalangValueDialogRow(
                     prefs.emoji.suggestionCandidateMaxCount,
-                    title = "추천 개수",
+                    title = stringRes(R.string.mk_media_suggest_count),
                     min = 1,
                     max = 10,
                     step = 1,
-                    unit = "개",
+                    unit = stringRes(R.string.mk_count_unit),
                     enabled = suggestionEnabled,
                 )
             },
@@ -98,25 +97,25 @@ fun MediaScreen() = MalangSettingsScreen(title = "이모지") {
     )
 
     MalangSettingsSection(
-        title = "③ 스페이스바 길게 누르기",
+        title = stringRes(R.string.mk_media_space_section),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.keyboard.emoticonSuggestionEnabled,
-                    title = "이모티콘·꾸밈 글씨 검색",
-                    summary = "스페이스바를 길게 누르면 (｡•̀ᴗ-)✧ 같은 이모티콘과 꾸밈 글씨를 찾는 검색창이 열려요.",
+                    title = stringRes(R.string.mk_media_emoticon_search),
+                    summary = stringRes(R.string.mk_media_emoticon_search_summary),
                 )
             },
             {
                 MalangValueDialogRow(
                     prefs.keyboard.spaceLongPressDelay,
-                    title = "길게 누르는 시간",
+                    title = stringRes(R.string.mk_media_long_press_time),
                     min = 500,
                     max = 5000,
                     step = 500,
                     unit = "",
                     enabled = searchEnabled,
-                    valueLabel = { "${it / 1000.0}초" },
+                    valueLabel = stringRes(R.string.mk_seconds_fmt).let { f -> { v: Int -> f.replace("{s}", "${v / 1000.0}") } },
                 )
             },
         ),

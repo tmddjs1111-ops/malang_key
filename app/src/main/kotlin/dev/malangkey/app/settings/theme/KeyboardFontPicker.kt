@@ -46,19 +46,22 @@ import dev.malangkey.app.apptheme.MalangSettingsTitle
 import dev.malangkey.app.apptheme.getTypographyFor
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 /** 키보드 글꼴 목록 (설정값, 화면 이름). 테마 탭과 간단 설정이 같이 쓴다. */
-val KeyboardFontEntries = listOf(
-    "jua" to "주아체",
-    "pretendard" to "프리텐다드",
-    "noto_sans" to "노토 산스 KR",
-    "nanum_gothic" to "나눔고딕",
-    "nanum_myeongjo" to "나눔명조",
-    "gmarket_sans" to "고운돋움",
-    "handwriting" to "나눔손글씨 펜",
-    "tuntun" to "감자꽃",
-    "tmon" to "검은고딕",
-    "system" to "시스템 기본",
+@Composable
+fun keyboardFontEntries() = listOf(
+    "jua" to stringRes(R.string.mk_font_jua),
+    "pretendard" to stringRes(R.string.mk_font_pretendard),
+    "noto_sans" to stringRes(R.string.mk_font_noto_sans),
+    "nanum_gothic" to stringRes(R.string.mk_font_nanum_gothic),
+    "nanum_myeongjo" to stringRes(R.string.mk_font_nanum_myeongjo),
+    "gmarket_sans" to stringRes(R.string.mk_font_gowun_dodum),
+    "handwriting" to stringRes(R.string.mk_font_nanum_pen),
+    "tuntun" to stringRes(R.string.mk_font_gamja_flower),
+    "tmon" to stringRes(R.string.mk_font_black_han_sans),
+    "system" to stringRes(R.string.mk_font_system),
 )
 
 /** 글꼴 이름을 그 글꼴로 직접 써서 보여 주는 고르기 칸. 누르면 바로 바뀐다. */
@@ -72,9 +75,9 @@ fun KeyboardFontPicker() {
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("키보드 글꼴", color = MalangSettingsTitle, fontSize = 16.sp)
-        Text("키에 보이는 글자 모양이에요.", color = MalangSettingsSummary, fontSize = 13.sp)
-        for (pair in KeyboardFontEntries.chunked(2)) {
+        Text(stringRes(R.string.mk_theme_keyboard_font), color = MalangSettingsTitle, fontSize = 16.sp)
+        Text(stringRes(R.string.mk_font_picker_desc), color = MalangSettingsSummary, fontSize = 13.sp)
+        for (pair in keyboardFontEntries().chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((id, label) in pair) {
                     val isSelected = id == selected

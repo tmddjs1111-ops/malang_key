@@ -15,17 +15,18 @@
  */
 
 package dev.malangkey.ime.input
+import dev.malangkey.R
 
 /** 키 소리 종류. [label]은 설정 화면에 보이는 이름이다. 순서가 곧 화면의 순서다. */
-enum class KeySoundStyle(val label: String) {
-    CLICK("기본 딸깍"),
-    MALANG("말랑 뽁"),
-    TYPEWRITER("타자기"),
-    MECHANICAL("기계식 키보드"),
-    SOFT("저소음"),
-    DROP("물방울"),
-    WOOD("나무 블록"),
-    MARIMBA("마림바"),
-    RETRO("8비트 게임"),
-    TICK("가볍게 톡"),
+enum class KeySoundStyle(@androidx.annotation.StringRes val label: Int) {
+    CLICK(R.string.mk_sound_click),
+    MALANG(R.string.mk_sound_malang),
+    TYPEWRITER(R.string.mk_sound_typewriter),
+    MECHANICAL(R.string.mk_sound_mechanical),
+    SOFT(R.string.mk_sound_soft),
+    DROP(R.string.mk_sound_drop),
+    WOOD(R.string.mk_sound_wood),
+    MARIMBA(R.string.mk_sound_marimba),
+    RETRO(R.string.mk_sound_retro),
+    TICK(R.string.mk_sound_tick),
 }

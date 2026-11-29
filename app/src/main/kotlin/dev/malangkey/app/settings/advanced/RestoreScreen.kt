@@ -242,28 +242,28 @@ fun RestoreScreen() {
         }
     }
 
-    MalangSettingsScreen(title = "설정 복원", showTestInput = false) {
+    MalangSettingsScreen(title = stringRes(R.string.mk_restore_title), showTestInput = false) {
         MalangSettingsSection(
-            title = "복원 방식",
+            title = stringRes(R.string.mk_restore_mode),
             items = listOf(
                 {
                     RadioListItem(
                         onClick = { importStrategy = ImportStrategy.Merge },
                         selected = importStrategy == ImportStrategy.Merge,
-                        text = "지금 설정과 합치기",
+                        text = stringRes(R.string.mk_restore_merge),
                     )
                 },
                 {
                     RadioListItem(
                         onClick = { importStrategy = ImportStrategy.Erase },
                         selected = importStrategy == ImportStrategy.Erase,
-                        text = "지금 설정을 지우고 덮어쓰기",
+                        text = stringRes(R.string.mk_restore_erase),
                     )
                 },
             ),
         )
         MalangButton(
-            "백업 파일 선택",
+            stringRes(R.string.mk_restore_pick_file),
             modifier = Modifier.fillMaxWidth(),
             primary = false,
             onClick = {
@@ -283,11 +283,11 @@ fun RestoreScreen() {
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .padding(horizontal = 16.dp),
-                text = "선택한 파일이 없어요.",
+                text = stringRes(R.string.mk_restore_no_file),
                 color = MalangSettingsSummary,
             )
         } else {
-            MalangSettingsSection(title = "선택한 백업 파일", items = listOf({ Column {
+            MalangSettingsSection(title = stringRes(R.string.mk_restore_selected_file), items = listOf({ Column {
                 Preference(
                     icon = Icons.Default.Code,
                     title = workspace.metadata.packageName,
@@ -342,17 +342,17 @@ fun RestoreScreen() {
             if (workspace.restoreErrorId == null) {
                 BackupFilesSelector(
                     filesSelector = restoreFilesSelector,
-                    title = "복원할 항목",
+                    title = stringRes(R.string.mk_restore_items),
                 )
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MalangButton("취소", modifier = Modifier.weight(1f), primary = false) {
+            MalangButton(stringRes(R.string.mk_common_cancel), modifier = Modifier.weight(1f), primary = false) {
                 restoreWorkspace?.close()
                 navController.navigateUp()
             }
             MalangButton(
-                "복원하기",
+                stringRes(R.string.mk_restore_do),
                 modifier = Modifier.weight(2f),
                 enabled = restoreWorkspace != null && restoreWorkspace?.restoreErrorId == null,
                 onClick = {

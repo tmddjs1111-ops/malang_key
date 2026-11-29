@@ -33,7 +33,7 @@ import org.florisboard.lib.compose.stringRes
 
 @Composable
 fun ThirdPartyLicensesScreen() = MalangSettingsScreen(
-    title = "오픈소스 라이선스",
+    title = stringRes(R.string.mk_about_oss_licenses),
     scrollable = false,
     showTestInput = false,
 ) {

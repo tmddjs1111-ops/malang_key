@@ -32,72 +32,74 @@ import dev.malangkey.ime.smartbar.CandidatesDisplayMode
 import dev.malangkey.ime.smartbar.IncognitoDisplayMode
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import org.florisboard.lib.android.AndroidVersion
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 @Composable
-fun TypingScreen() = MalangSettingsScreen(title = "입력 및 수정") {
+fun TypingScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_kb_typing)) {
     val prefs by FlorisPreferenceStore
     val navController = LocalNavController.current
     val suggestionEnabled by prefs.suggestion.enabled.collectAsState()
     val autoSpacePunctuation by prefs.correction.autoSpacePunctuation.collectAsState()
 
     MalangSettingsSection(
-        title = "입력 수정",
+        title = stringRes(R.string.mk_typing_correction),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.correction.autoCapitalization,
-                    title = "자동 대문자",
-                    summary = "영어 문장의 첫 글자를 대문자로 바꿔요.",
+                    title = stringRes(R.string.mk_typing_auto_cap),
+                    summary = stringRes(R.string.mk_typing_auto_cap_summary),
                 )
             },
             {
                 MalangSwitchRow(
                     prefs.correction.doubleSpacePeriod,
-                    title = "스페이스 두 번으로 마침표",
-                    summary = "스페이스바를 빠르게 두 번 누르면 마침표와 띄어쓰기를 넣어요.",
+                    title = stringRes(R.string.mk_typing_double_space),
+                    summary = stringRes(R.string.mk_typing_double_space_summary),
                 )
             },
             {
                 MalangSwitchRow(
                     prefs.correction.autoSpacePunctuation,
-                    title = "문장 부호 뒤 자동 띄어쓰기",
+                    title = stringRes(R.string.mk_typing_auto_space),
                     summary = if (autoSpacePunctuation) {
-                        "실험 기능이라 가끔 의도와 다르게 띄어질 수 있어요."
+                        stringRes(R.string.mk_typing_auto_space_on)
                     } else {
-                        "마침표·쉼표 뒤에 자동으로 띄어 써요. (실험 기능)"
+                        stringRes(R.string.mk_typing_auto_space_off)
                     },
                 )
             },
             {
                 MalangSwitchRow(
                     prefs.correction.rememberCapsLockState,
-                    title = "Caps Lock 상태 기억",
-                    summary = "키보드를 다시 열어도 Caps Lock을 유지해요.",
+                    title = stringRes(R.string.mk_typing_caps_lock),
+                    summary = stringRes(R.string.mk_typing_caps_lock_summary),
                 )
             },
         ),
     )
 
-    MalangInfoCard("단어 추천과 맞춤법 검사는 아직 준비 중이에요. 켜 둬도 지금은 일부 기능만 동작해요.")
+    MalangInfoCard(stringRes(R.string.mk_typing_suggest_info))
 
     MalangSettingsSection(
-        title = "단어 추천",
+        title = stringRes(R.string.mk_typing_suggest),
         items = listOfNotNull<@Composable () -> Unit>(
             {
                 MalangSwitchRow(
                     prefs.suggestion.enabled,
-                    title = "단어 추천",
-                    summary = "입력 중인 단어를 스마트 바에 추천해요.",
+                    title = stringRes(R.string.mk_typing_suggest),
+                    summary = stringRes(R.string.mk_typing_suggest_summary),
                 )
             },
             {
                 MalangChoiceRow(
                     prefs.suggestion.displayMode,
-                    title = "추천 표시 방식",
+                    title = stringRes(R.string.mk_typing_display_mode),
                     entries = listOf(
-                        CandidatesDisplayMode.CLASSIC to "3개 고정",
-                        CandidatesDisplayMode.DYNAMIC to "길이에 맞춰 표시",
-                        CandidatesDisplayMode.DYNAMIC_SCROLLABLE to "길이에 맞춰 표시 (옆으로 넘기기)",
+                        CandidatesDisplayMode.CLASSIC to stringRes(R.string.mk_typing_display_classic),
+                        CandidatesDisplayMode.DYNAMIC to stringRes(R.string.mk_typing_display_dynamic),
+                        CandidatesDisplayMode.DYNAMIC_SCROLLABLE to stringRes(R.string.mk_typing_display_scroll),
                     ),
                     enabled = suggestionEnabled,
                 )
@@ -105,7 +107,7 @@ fun TypingScreen() = MalangSettingsScreen(title = "입력 및 수정") {
             {
                 MalangSwitchRow(
                     prefs.suggestion.blockPossiblyOffensive,
-                    title = "부적절한 단어 거르기",
+                    title = stringRes(R.string.mk_typing_block_offensive),
                     enabled = suggestionEnabled,
                 )
             },
@@ -113,8 +115,8 @@ fun TypingScreen() = MalangSettingsScreen(title = "입력 및 수정") {
                 {
                     MalangSwitchRow(
                         prefs.suggestion.api30InlineSuggestionsEnabled,
-                        title = "자동 완성 추천 표시",
-                        summary = "비밀번호 관리자 등 앱이 보내는 자동 완성을 스마트 바에 보여 줘요.",
+                        title = stringRes(R.string.mk_typing_autofill),
+                        summary = stringRes(R.string.mk_typing_autofill_summary),
                     )
                 }
             } else {
@@ -124,26 +126,26 @@ fun TypingScreen() = MalangSettingsScreen(title = "입력 및 수정") {
     )
 
     MalangSettingsSection(
-        title = "시크릿 모드",
+        title = stringRes(R.string.mk_typing_incognito),
         items = listOf(
             {
                 MalangChoiceRow(
                     prefs.suggestion.incognitoMode,
-                    title = "시크릿 모드",
+                    title = stringRes(R.string.mk_typing_incognito),
                     entries = listOf(
-                        IncognitoMode.DYNAMIC_ON_OFF to "앱이 요청할 때만 (추천)",
-                        IncognitoMode.FORCE_ON to "항상 켜기",
-                        IncognitoMode.FORCE_OFF to "항상 끄기",
+                        IncognitoMode.DYNAMIC_ON_OFF to stringRes(R.string.mk_typing_incognito_dynamic),
+                        IncognitoMode.FORCE_ON to stringRes(R.string.mk_typing_incognito_on),
+                        IncognitoMode.FORCE_OFF to stringRes(R.string.mk_typing_incognito_off),
                     ),
                 )
             },
             {
                 MalangChoiceRow(
                     prefs.keyboard.incognitoDisplayMode,
-                    title = "시크릿 모드 표시",
+                    title = stringRes(R.string.mk_typing_incognito_display),
                     entries = listOf(
-                        IncognitoDisplayMode.DISPLAY_BEHIND_KEYBOARD to "키보드 뒤에 아이콘 표시",
-                        IncognitoDisplayMode.REPLACE_SHARED_ACTIONS_TOGGLE to "스마트 바 버튼 자리에 표시",
+                        IncognitoDisplayMode.DISPLAY_BEHIND_KEYBOARD to stringRes(R.string.mk_typing_incognito_behind),
+                        IncognitoDisplayMode.REPLACE_SHARED_ACTIONS_TOGGLE to stringRes(R.string.mk_typing_incognito_smartbar),
                     ),
                 )
             },
@@ -151,13 +153,13 @@ fun TypingScreen() = MalangSettingsScreen(title = "입력 및 수정") {
     )
 
     MalangSettingsSection(
-        title = "맞춤법·사전",
+        title = stringRes(R.string.mk_typing_spell_dict),
         items = listOf(
             { SpellCheckerRow() },
             {
                 MalangNavRow(
-                    title = "사용자 사전",
-                    summary = "자주 쓰는 단어와 줄임말을 등록해요.",
+                    title = stringRes(R.string.mk_dict_title),
+                    summary = stringRes(R.string.mk_typing_user_dict_summary),
                     onClick = { navController.navigate(Routes.Settings.Dictionary) },
                 )
             },

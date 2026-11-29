@@ -56,6 +56,8 @@ import dev.malangkey.subtypeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlin.math.max
 import kotlin.math.roundToInt
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 private const val MaxZoom = 5f
 
@@ -89,9 +91,9 @@ fun BgImageCropDialog(
                 .background(MalangSettingsCard)
                 .padding(16.dp),
         ) {
-            Text("사진 위치 맞추기", color = MalangSettingsTitle, fontFamily = JuaFontFamily, fontSize = 22.sp)
+            Text(stringRes(R.string.mk_crop_title), color = MalangSettingsTitle, fontFamily = JuaFontFamily, fontSize = 22.sp)
             Spacer(modifier = Modifier.height(4.dp))
-            Text("끌어서 옮기고, 아래 막대나 두 손가락으로 확대해요. 확대하면 좌우로도 옮길 수 있어요.", color = MalangSettingsSummary, fontSize = 14.sp)
+            Text(stringRes(R.string.mk_crop_desc), color = MalangSettingsSummary, fontSize = 14.sp)
             Spacer(modifier = Modifier.height(12.dp))
 
             val cropHolder = remember { CropHolder() }
@@ -109,9 +111,9 @@ fun BgImageCropDialog(
 
             Spacer(modifier = Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MalangButton("닫기", modifier = Modifier.weight(1f), primary = false, onClick = onDismiss)
+                MalangButton(stringRes(R.string.mk_common_close), modifier = Modifier.weight(1f), primary = false, onClick = onDismiss)
                 MalangButton(
-                    "적용",
+                    stringRes(R.string.mk_common_apply),
                     modifier = Modifier.weight(1f),
                     enabled = loaded != null,
                     onClick = { cropHolder.current?.let { onConfirm(it()) } },
@@ -231,7 +233,7 @@ private fun CropFrame(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("확대", color = MalangSettingsTitle, fontSize = 14.sp)
+                Text(stringRes(R.string.mk_crop_zoom), color = MalangSettingsTitle, fontSize = 14.sp)
                 Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     MalangSlider(
                         value = zoom,

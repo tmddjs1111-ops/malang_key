@@ -91,33 +91,35 @@ import dev.malangkey.app.apptheme.MalangValueDialogRow
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
 import org.florisboard.lib.snygg.ui.SnyggIcon
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 @Composable
-fun SmartbarScreen() = MalangSettingsScreen(title = "스마트 바") {
+fun SmartbarScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_home_tile_smartbar)) {
     val prefs by FlorisPreferenceStore
     val enabled by prefs.smartbar.enabled.collectAsState()
     val layout by prefs.smartbar.layout.collectAsState()
 
     MalangSettingsSection(
-        title = "스마트 바",
+        title = stringRes(R.string.mk_home_tile_smartbar),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.smartbar.enabled,
-                    title = "스마트 바 사용",
-                    summary = "키보드 위에 자주 쓰는 기능 버튼 줄을 보여 줘요.",
+                    title = stringRes(R.string.mk_sb_use),
+                    summary = stringRes(R.string.mk_sb_use_summary),
                 )
             },
             {
                 MalangChoiceRow(
                     prefs.smartbar.layout,
-                    title = "표시 방식",
+                    title = stringRes(R.string.mk_sb_layout),
                     entries = listOf(
-                        SmartbarLayout.MALANG_SLOTS to "말랑 슬롯 (추천)",
-                        SmartbarLayout.SUGGESTIONS_ONLY to "추천 단어만",
-                        SmartbarLayout.ACTIONS_ONLY to "기능 버튼만",
-                        SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED to "추천 단어 + 기능 버튼 (한 줄)",
-                        SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED to "추천 단어 + 기능 버튼 (두 줄)",
+                        SmartbarLayout.MALANG_SLOTS to stringRes(R.string.mk_sb_layout_slots),
+                        SmartbarLayout.SUGGESTIONS_ONLY to stringRes(R.string.mk_sb_layout_suggestions),
+                        SmartbarLayout.ACTIONS_ONLY to stringRes(R.string.mk_sb_layout_actions),
+                        SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED to stringRes(R.string.mk_sb_layout_shared),
+                        SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED to stringRes(R.string.mk_sb_layout_extended),
                     ),
                     enabled = enabled,
                 )
@@ -127,24 +129,24 @@ fun SmartbarScreen() = MalangSettingsScreen(title = "스마트 바") {
 
     when (layout) {
         SmartbarLayout.MALANG_SLOTS -> MalangSettingsSection(
-            title = "말랑 슬롯",
+            title = stringRes(R.string.mk_sb_slots),
             items = listOf(
                 {
                     MalangValueDialogRow(
                         prefs.smartbar.malangSlotsCount,
-                        title = "슬롯 개수",
+                        title = stringRes(R.string.mk_sb_slot_count),
                         min = 3,
                         max = 6,
                         step = 1,
-                        unit = "칸",
+                        unit = stringRes(R.string.mk_sb_slot_unit),
                         enabled = enabled,
                     )
                 },
                 {
                     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-                        Text("슬롯 편집", color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(stringRes(R.string.mk_sb_slot_edit), color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            "위 칸을 누르면 비우고, 아래 기능을 누르면 빈 칸에 들어가요.",
+                            stringRes(R.string.mk_sb_slot_edit_desc),
                             modifier = Modifier.padding(top = 6.dp),
                             color = MalangSettingsSummary,
                             fontSize = 13.sp,
@@ -155,24 +157,24 @@ fun SmartbarScreen() = MalangSettingsScreen(title = "스마트 바") {
             ),
         )
         SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED -> MalangSettingsSection(
-            title = "표시 방식 옵션",
+            title = stringRes(R.string.mk_sb_layout_options),
             items = listOf(
-                { MalangSwitchRow(prefs.smartbar.flipToggles, "펼치기 버튼 위치 바꾸기", enabled = enabled) },
-                { MalangSwitchRow(prefs.smartbar.sharedActionsExpandWithAnimation, "펼칠 때 애니메이션", enabled = enabled) },
+                { MalangSwitchRow(prefs.smartbar.flipToggles, stringRes(R.string.mk_sb_flip_toggles), enabled = enabled) },
+                { MalangSwitchRow(prefs.smartbar.sharedActionsExpandWithAnimation, stringRes(R.string.mk_sb_expand_animation), enabled = enabled) },
             ),
         )
         SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED -> MalangSettingsSection(
-            title = "표시 방식 옵션",
+            title = stringRes(R.string.mk_sb_layout_options),
             items = listOf(
-                { MalangSwitchRow(prefs.smartbar.flipToggles, "펼치기 버튼 위치 바꾸기", enabled = enabled) },
+                { MalangSwitchRow(prefs.smartbar.flipToggles, stringRes(R.string.mk_sb_flip_toggles), enabled = enabled) },
                 {
                     MalangChoiceRow(
                         prefs.smartbar.extendedActionsPlacement,
-                        title = "기능 버튼 줄 위치",
+                        title = stringRes(R.string.mk_sb_actions_row),
                         entries = listOf(
-                            ExtendedActionsPlacement.ABOVE_CANDIDATES to "추천 단어 위",
-                            ExtendedActionsPlacement.BELOW_CANDIDATES to "추천 단어 아래",
-                            ExtendedActionsPlacement.OVERLAY_APP_UI to "앱 화면 위에 겹치기",
+                            ExtendedActionsPlacement.ABOVE_CANDIDATES to stringRes(R.string.mk_sb_above_candidates),
+                            ExtendedActionsPlacement.BELOW_CANDIDATES to stringRes(R.string.mk_sb_below_candidates),
+                            ExtendedActionsPlacement.OVERLAY_APP_UI to stringRes(R.string.mk_sb_overlay),
                         ),
                         enabled = enabled,
                     )
@@ -183,7 +185,7 @@ fun SmartbarScreen() = MalangSettingsScreen(title = "스마트 바") {
     }
 
     if (layout != SmartbarLayout.MALANG_SLOTS && layout != SmartbarLayout.SUGGESTIONS_ONLY) {
-        MalangInfoCard("기능 버튼의 종류와 순서는 키보드 스마트 바의 기능 편집 버튼에서 바꿀 수 있어요.")
+        MalangInfoCard(stringRes(R.string.mk_sb_actions_info))
     }
 }
 
@@ -249,15 +251,15 @@ fun MalangSlotsEditor() {
     if (phraseDialogOpen) {
         AlertDialog(
             onDismissRequest = { phraseDialogOpen = false },
-            title = { Text("상용구 버튼") },
+            title = { Text(stringRes(R.string.mk_sb_phrase_button)) },
             text = {
                 Column {
-                    Text("버튼을 누르면 넣을 문장을 적어 주세요.", fontSize = 13.sp, color = MalangSettingsSummary)
+                    Text(stringRes(R.string.mk_sb_phrase_desc), fontSize = 13.sp, color = MalangSettingsSummary)
                     OutlinedTextField(
                         value = phraseText,
                         onValueChange = { phraseText = it },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        placeholder = { Text("예: 지금 가고 있어요!") },
+                        placeholder = { Text(stringRes(R.string.mk_sb_phrase_placeholder)) },
                     )
                 }
             },
@@ -269,10 +271,10 @@ fun MalangSlotsEditor() {
                         phraseText = ""
                         phraseDialogOpen = false
                     },
-                ) { Text("넣기") }
+                ) { Text(stringRes(R.string.mk_sb_phrase_insert)) }
             },
             dismissButton = {
-                TextButton(onClick = { phraseDialogOpen = false }) { Text("닫기") }
+                TextButton(onClick = { phraseDialogOpen = false }) { Text(stringRes(R.string.mk_common_close)) }
             },
         )
     }
@@ -325,7 +327,7 @@ fun MalangSlotsEditor() {
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "기능 팔레트",
+            text = stringRes(R.string.mk_sb_palette),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = Color.Gray,
@@ -386,9 +388,9 @@ fun MalangSlotsEditor() {
 @Composable
 fun getActionLabel(action: QuickAction, evaluator: dev.malangkey.ime.keyboard.ComputingEvaluator): String {
     if (action is QuickAction.QuickPhrase) {
-        return action.text.ifBlank { "상용구" }.let { if (it.length <= 6) it else it.take(5) + "…" }
+        return action.text.ifBlank { stringRes(R.string.mk_action_phrase) }.let { if (it.length <= 6) it else it.take(5) + "…" }
     }
-    val keyData = action.keyData() as? TextKeyData ?: return "미정"
+    val keyData = action.keyData() as? TextKeyData ?: return stringRes(R.string.mk_action_undefined)
     // 한국어 이름이 있는 기능은 그것을 먼저 쓴다 (키보드가 주는 이름은 영어일 때가 있다).
     koreanActionLabel(keyData.code)?.let { return it }
     val label = evaluator.computeLabel(keyData)
@@ -396,58 +398,59 @@ fun getActionLabel(action: QuickAction, evaluator: dev.malangkey.ime.keyboard.Co
     
     // Fallback labels for specific codes if computeLabel fails or is too technical
     return when (keyData.code) {
-        TextKeyData.CLIPBOARD_COPY.code -> "복사"
-        TextKeyData.CLIPBOARD_CUT.code -> "잘라내기"
-        TextKeyData.CLIPBOARD_PASTE.code -> "붙여넣기"
-        TextKeyData.CLIPBOARD_SELECT.code -> "선택"
-        TextKeyData.CLIPBOARD_SELECT_ALL.code -> "전체선택"
-        TextKeyData.CLIPBOARD_CLEAR_HISTORY.code -> "클립보드 삭제"
-        TextKeyData.UNDO.code -> "실행취소"
-        TextKeyData.REDO.code -> "다시실행"
-        TextKeyData.ARROW_LEFT.code -> "왼쪽이동"
-        TextKeyData.ARROW_RIGHT.code -> "오른쪽이동"
-        TextKeyData.ARROW_UP.code -> "위로이동"
-        TextKeyData.ARROW_DOWN.code -> "아래이동"
-        TextKeyData.MOVE_START_OF_LINE.code -> "줄 시작"
-        TextKeyData.MOVE_END_OF_LINE.code -> "줄 끝"
-        KeyCode.DELETE -> "지우기"
-        KeyCode.FORWARD_DELETE -> "앞글자 삭제"
-        KeyCode.ENTER -> "엔터"
-        KeyCode.SPACE -> "스페이스"
-        TextKeyData.IME_UI_MODE_CLIPBOARD.code -> "클립보드"
-        TextKeyData.IME_UI_MODE_MEDIA.code -> "이모지"
-        TextKeyData.IME_UI_MODE_EDITING.code -> "커서 이동"
-        TextKeyData.IME_SUBTYPE_PICKER.code -> "언어변경"
-        TextKeyData.SYSTEM_INPUT_METHOD_PICKER.code -> "키보드 선택"
-        else -> label ?: "기능"
+        TextKeyData.CLIPBOARD_COPY.code -> stringRes(R.string.mk_action_copy)
+        TextKeyData.CLIPBOARD_CUT.code -> stringRes(R.string.mk_action_cut)
+        TextKeyData.CLIPBOARD_PASTE.code -> stringRes(R.string.mk_action_paste)
+        TextKeyData.CLIPBOARD_SELECT.code -> stringRes(R.string.mk_common_select)
+        TextKeyData.CLIPBOARD_SELECT_ALL.code -> stringRes(R.string.mk_action_select_all_compact)
+        TextKeyData.CLIPBOARD_CLEAR_HISTORY.code -> stringRes(R.string.mk_action_clear_clipboard)
+        TextKeyData.UNDO.code -> stringRes(R.string.mk_action_undo_compact)
+        TextKeyData.REDO.code -> stringRes(R.string.mk_action_redo_compact)
+        TextKeyData.ARROW_LEFT.code -> stringRes(R.string.mk_action_left_move)
+        TextKeyData.ARROW_RIGHT.code -> stringRes(R.string.mk_action_right_move)
+        TextKeyData.ARROW_UP.code -> stringRes(R.string.mk_action_up_move)
+        TextKeyData.ARROW_DOWN.code -> stringRes(R.string.mk_action_down_move)
+        TextKeyData.MOVE_START_OF_LINE.code -> stringRes(R.string.mk_action_line_start)
+        TextKeyData.MOVE_END_OF_LINE.code -> stringRes(R.string.mk_action_line_end)
+        KeyCode.DELETE -> stringRes(R.string.mk_common_delete)
+        KeyCode.FORWARD_DELETE -> stringRes(R.string.mk_action_forward_delete)
+        KeyCode.ENTER -> stringRes(R.string.mk_action_enter)
+        KeyCode.SPACE -> stringRes(R.string.mk_action_space)
+        TextKeyData.IME_UI_MODE_CLIPBOARD.code -> stringRes(R.string.mk_clipboard_title)
+        TextKeyData.IME_UI_MODE_MEDIA.code -> stringRes(R.string.mk_home_tile_emoji)
+        TextKeyData.IME_UI_MODE_EDITING.code -> stringRes(R.string.mk_action_cursor)
+        TextKeyData.IME_SUBTYPE_PICKER.code -> stringRes(R.string.mk_action_language)
+        TextKeyData.SYSTEM_INPUT_METHOD_PICKER.code -> stringRes(R.string.mk_home_keyboard_select)
+        else -> label ?: stringRes(R.string.mk_action_generic)
     }
 }
 
+@Composable
 private fun koreanActionLabel(code: Int): String? = when (code) {
-    TextKeyData.CLIPBOARD_COPY.code -> "복사"
-    TextKeyData.CLIPBOARD_CUT.code -> "잘라내기"
-    TextKeyData.CLIPBOARD_PASTE.code -> "붙여넣기"
-    TextKeyData.CLIPBOARD_SELECT.code -> "선택"
-    TextKeyData.CLIPBOARD_SELECT_ALL.code -> "전체 선택"
-    TextKeyData.CLIPBOARD_CLEAR_HISTORY.code -> "기록 삭제"
-    TextKeyData.UNDO.code -> "실행 취소"
-    TextKeyData.REDO.code -> "다시 실행"
-    TextKeyData.ARROW_LEFT.code -> "왼쪽"
-    TextKeyData.ARROW_RIGHT.code -> "오른쪽"
-    TextKeyData.ARROW_UP.code -> "위"
-    TextKeyData.ARROW_DOWN.code -> "아래"
-    TextKeyData.MOVE_START_OF_LINE.code -> "줄 처음"
-    TextKeyData.MOVE_END_OF_LINE.code -> "줄 끝"
-    KeyCode.ENTER -> "엔터"
-    TextKeyData.IME_UI_MODE_CLIPBOARD.code -> "클립보드"
-    TextKeyData.IME_UI_MODE_MEDIA.code -> "이모지"
-    TextKeyData.IME_UI_MODE_EDITING.code -> "커서 이동"
-    TextKeyData.SYSTEM_INPUT_METHOD_PICKER.code -> "키보드 선택"
-    KeyCode.TOGGLE_COMPACT_LAYOUT -> "한 손 키보드"
-    KeyCode.TOGGLE_RESIZE_MODE -> "크기 조절"
-    KeyCode.VOICE_INPUT -> "음성 입력"
-    KeyCode.IME_HIDE_UI -> "키보드 숨기기"
-    KeyCode.SETTINGS -> "설정"
+    TextKeyData.CLIPBOARD_COPY.code -> stringRes(R.string.mk_action_copy)
+    TextKeyData.CLIPBOARD_CUT.code -> stringRes(R.string.mk_action_cut)
+    TextKeyData.CLIPBOARD_PASTE.code -> stringRes(R.string.mk_action_paste)
+    TextKeyData.CLIPBOARD_SELECT.code -> stringRes(R.string.mk_common_select)
+    TextKeyData.CLIPBOARD_SELECT_ALL.code -> stringRes(R.string.mk_action_select_all)
+    TextKeyData.CLIPBOARD_CLEAR_HISTORY.code -> stringRes(R.string.mk_action_clear_history)
+    TextKeyData.UNDO.code -> stringRes(R.string.mk_common_undo)
+    TextKeyData.REDO.code -> stringRes(R.string.mk_common_redo)
+    TextKeyData.ARROW_LEFT.code -> stringRes(R.string.mk_common_left)
+    TextKeyData.ARROW_RIGHT.code -> stringRes(R.string.mk_common_right)
+    TextKeyData.ARROW_UP.code -> stringRes(R.string.mk_action_up)
+    TextKeyData.ARROW_DOWN.code -> stringRes(R.string.mk_action_down)
+    TextKeyData.MOVE_START_OF_LINE.code -> stringRes(R.string.mk_action_line_start2)
+    TextKeyData.MOVE_END_OF_LINE.code -> stringRes(R.string.mk_action_line_end)
+    KeyCode.ENTER -> stringRes(R.string.mk_action_enter)
+    TextKeyData.IME_UI_MODE_CLIPBOARD.code -> stringRes(R.string.mk_clipboard_title)
+    TextKeyData.IME_UI_MODE_MEDIA.code -> stringRes(R.string.mk_home_tile_emoji)
+    TextKeyData.IME_UI_MODE_EDITING.code -> stringRes(R.string.mk_action_cursor)
+    TextKeyData.SYSTEM_INPUT_METHOD_PICKER.code -> stringRes(R.string.mk_home_keyboard_select)
+    KeyCode.TOGGLE_COMPACT_LAYOUT -> stringRes(R.string.mk_action_one_hand)
+    KeyCode.TOGGLE_RESIZE_MODE -> stringRes(R.string.mk_action_resize)
+    KeyCode.VOICE_INPUT -> stringRes(R.string.mk_action_voice)
+    KeyCode.IME_HIDE_UI -> stringRes(R.string.mk_gesture_hide_keyboard)
+    KeyCode.SETTINGS -> stringRes(R.string.mk_action_settings)
     else -> null
 }
 

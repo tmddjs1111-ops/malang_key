@@ -2,6 +2,7 @@ package dev.malangkey.app.game
 
 import kotlin.math.max
 import kotlin.math.roundToInt
+import dev.malangkey.R
 
 /** 애국가 가사 (저작권 없음). 1절 도전은 1절과 후렴, 전체 도전은 1~4절과 후렴. */
 object AnthemLyrics {
@@ -65,7 +66,7 @@ object TypingScore {
         val score: Int,
     ) {
         val grade: String get() = gradeOf(score)
-        val gradeTitle: String get() = gradeTitleOf(score)
+        @get:androidx.annotation.StringRes val gradeTitle: Int get() = gradeTitleOf(score)
     }
 
     fun result(typedLines: List<String>, targetLines: List<String>, elapsedMillis: Long): Result {
@@ -86,12 +87,13 @@ object TypingScore {
         else -> "D"
     }
 
-    fun gradeTitleOf(score: Int): String = when {
-        score >= 450 -> "타자의 신"
-        score >= 350 -> "손가락 달인"
-        score >= 250 -> "날쌘 타자수"
-        score >= 150 -> "성실한 타자수"
-        else -> "연습이 필요해요"
+    @androidx.annotation.StringRes
+    fun gradeTitleOf(score: Int): Int = when {
+        score >= 450 -> R.string.mk_game_rank_god
+        score >= 350 -> R.string.mk_game_rank_master
+        score >= 250 -> R.string.mk_game_rank_fast
+        score >= 150 -> R.string.mk_game_rank_steady
+        else -> R.string.mk_game_rank_practice
     }
 
     private val CompoundVowels = setOf(9, 10, 11, 14, 15, 16, 19) // ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ

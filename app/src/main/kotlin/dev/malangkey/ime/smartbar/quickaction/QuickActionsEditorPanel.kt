@@ -152,7 +152,7 @@ fun QuickActionsEditorPanel() {
             }
             SnyggText(
                 modifier = Modifier.weight(1f),
-                text = "상단바 편집 (말랑키 스타일)",
+                text = stringRes(R.string.mk_qa_edit_title),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SnyggIconButton(onClick = { if (malangSlotsCount > 3) malangSlotsCount-- }) {
@@ -213,7 +213,7 @@ fun QuickActionsEditorPanel() {
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-        Subheader(text = "사용 가능한 기능 (드래그하여 위로 올리세요)")
+        Subheader(text = stringRes(R.string.mk_qa_available))
 
         // Available Actions Area
         LazyVerticalGrid(
@@ -267,12 +267,12 @@ fun QuickActionsEditorPanel() {
         if (phraseToEditIndex != null) {
             AlertDialog(
                 onDismissRequest = { phraseToEditIndex = null },
-                title = { Text("상용구 입력") },
+                title = { Text(stringRes(R.string.mk_qa_phrase_title)) },
                 text = {
                     OutlinedTextField(
                         value = phraseText,
                         onValueChange = { phraseText = it },
-                        label = { Text("입력할 문구") },
+                        label = { Text(stringRes(R.string.mk_qa_phrase_label)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 },
@@ -282,12 +282,12 @@ fun QuickActionsEditorPanel() {
                         malangSlots[i] = QuickAction.QuickPhrase(phraseText)
                         phraseToEditIndex = null
                     }) {
-                        Text("저장")
+                        Text(stringRes(R.string.mk_common_save))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { phraseToEditIndex = null }) {
-                        Text("취소")
+                        Text(stringRes(R.string.mk_common_cancel))
                     }
                 }
             )

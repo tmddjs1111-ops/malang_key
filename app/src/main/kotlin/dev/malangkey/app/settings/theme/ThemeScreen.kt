@@ -122,27 +122,29 @@ import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import dev.patrickgold.jetpref.material.ui.JetPrefColorPicker
 import dev.patrickgold.jetpref.material.ui.rememberJetPrefColorPickerState
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.lib.mkString
 
 val MalangJuaFont = JuaFontFamily
 
 data class MalangThemeInfo(
     val extId: String,
     val compId: String,
-    val name: String,
+    @androidx.annotation.StringRes val nameRes: Int,
     val displayColor: Color,
     val isNight: Boolean = false
 )
 
 val malangThemes = listOf(
-    MalangThemeInfo("dev.malangkey.colors", "vanilla", "말랑키 바닐라", Color(0xFFFCF5D6)),
-    MalangThemeInfo("dev.malangkey.pastel", "pink", "파스텔 핑크", Color(0xFFFFD1DC)),
-    MalangThemeInfo("dev.malangkey.pastel", "mint", "민트 그린", Color(0xFFC1F0D4)),
-    MalangThemeInfo("dev.malangkey.pastel", "yellow", "바나나 옐로우", Color(0xFFFFF59D)),
-    MalangThemeInfo("dev.malangkey.pastel", "sky", "스카이 블루", Color(0xFFBCE3FA)),
-    MalangThemeInfo("dev.malangkey.pastel", "chocolate", "다크 초콜릿", Color(0xFF4E342E), true),
-    MalangThemeInfo("dev.malangkey.colors", "black", "기본 블랙", Color(0xFF212121), true),
-    MalangThemeInfo("dev.malangkey.colors", "white", "기본 화이트", Color(0xFFFAFAFA)),
-    MalangThemeInfo("dev.malangkey.colors", "custom", "커스텀", Color(0xFFE0E0E0))
+    MalangThemeInfo("dev.malangkey.colors", "vanilla", R.string.mk_theme_name_vanilla, Color(0xFFFCF5D6)),
+    MalangThemeInfo("dev.malangkey.pastel", "pink", R.string.mk_theme_name_pink, Color(0xFFFFD1DC)),
+    MalangThemeInfo("dev.malangkey.pastel", "mint", R.string.mk_theme_name_mint, Color(0xFFC1F0D4)),
+    MalangThemeInfo("dev.malangkey.pastel", "yellow", R.string.mk_theme_name_banana, Color(0xFFFFF59D)),
+    MalangThemeInfo("dev.malangkey.pastel", "sky", R.string.mk_theme_name_sky, Color(0xFFBCE3FA)),
+    MalangThemeInfo("dev.malangkey.pastel", "chocolate", R.string.mk_theme_name_chocolate, Color(0xFF4E342E), true),
+    MalangThemeInfo("dev.malangkey.colors", "black", R.string.mk_theme_name_black, Color(0xFF212121), true),
+    MalangThemeInfo("dev.malangkey.colors", "white", R.string.mk_theme_name_white, Color(0xFFFAFAFA)),
+    MalangThemeInfo("dev.malangkey.colors", "custom", R.string.mk_theme_name_custom, Color(0xFFE0E0E0))
 )
 
 /**
@@ -220,7 +222,9 @@ val ColorCreamBeige = Color(0xFFFFF5ED)
 val ColorDarkChocolate = Color(0xFF4E342E)
 
 /** 꾸미기 화면의 탭. */
-private enum class CustomizeTab(val label: String) { COLORS("색상"), PHOTO("배경 사진"), SMARTBAR("스마트바") }
+private enum class CustomizeTab(@androidx.annotation.StringRes val label: Int) {
+    COLORS(R.string.mk_theme_tab_colors), PHOTO(R.string.mk_theme_tab_photo), SMARTBAR(R.string.mk_theme_tab_smartbar)
+}
 
 /**
  * 꾸미기 화면. 지금 키보드에 적용된 테마를 고친다. 위에 고정된 미리보기를 보며
@@ -228,7 +232,7 @@ private enum class CustomizeTab(val label: String) { COLORS("색상"), PHOTO("�
  * 키 모양(외곽선·글꼴·글자 크기)은 어느 테마에나 공통이라 테마 탭에 있다.
  */
 @Composable
-fun ThemeScreen() = MalangSettingsScreen(title = "꾸미기", scrollable = false) {
+fun ThemeScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_theme_customize), scrollable = false) {
     val prefs by FlorisPreferenceStore
     val context = LocalContext.current
     val currentThemeId = rememberCurrentThemeId()
@@ -261,7 +265,7 @@ fun ThemeScreen() = MalangSettingsScreen(title = "꾸미기", scrollable = false
             }
         }
         MalangSegmentedTabs(
-            labels = CustomizeTab.entries.map { it.label },
+            labels = CustomizeTab.entries.map { stringRes(it.label) },
             selectedIndex = tab.ordinal,
             onSelect = { tab = CustomizeTab.entries[it] },
         )
@@ -278,7 +282,7 @@ fun ThemeScreen() = MalangSettingsScreen(title = "꾸미기", scrollable = false
                 CustomColorsSection(basePalette = basePalette)
                 val scope = rememberCoroutineScope()
                 MalangButton(
-                    "바꾼 색 모두 되돌리기",
+                    stringRes(R.string.mk_theme_reset_colors),
                     modifier = Modifier.fillMaxWidth(),
                     primary = false,
                     // 커스텀을 시작한 테마의 색으로 돌아간다.
@@ -292,8 +296,8 @@ fun ThemeScreen() = MalangSettingsScreen(title = "꾸미기", scrollable = false
                 MalangSettingsSection(
                     items = listOf<@Composable () -> Unit>({
                         MalangNavRow(
-                            title = "스마트바 버튼 바꾸기",
-                            summary = "버튼 종류와 순서는 스마트바 설정에서 바꿔요.",
+                            title = stringRes(R.string.mk_theme_smartbar_buttons),
+                            summary = stringRes(R.string.mk_theme_smartbar_buttons_summary),
                             onClick = { navController.navigate(Routes.Settings.Smartbar) },
                         )
                     }),
@@ -348,23 +352,23 @@ fun SaveCurrentThemeButton(modifier: Modifier = Modifier) {
     var naming by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     MalangButton(
-        if (count >= CustomThemeLibrary.MaxThemes) "내 테마가 가득 찼어요" else "내 테마로 저장",
+        if (count >= CustomThemeLibrary.MaxThemes) stringRes(R.string.mk_theme_full) else stringRes(R.string.mk_theme_save_mine),
         modifier = modifier,
         enabled = !busy && count < CustomThemeLibrary.MaxThemes,
         onClick = { naming = true },
     )
     if (naming) {
         ThemeNameDialog(
-            title = "테마 저장하기",
-            initialName = "내 테마 ${count + 1}",
+            title = stringRes(R.string.mk_theme_save_title),
+            initialName = stringRes(R.string.mk_theme_default_name, "n" to count + 1),
             onDismiss = { naming = false },
             onConfirm = { name ->
                 naming = false
                 busy = true
                 scope.launch {
                     CustomThemeLibrary.saveCurrent(context, prefs, name)
-                        .onSuccess { Toast.makeText(context, "'$name'을(를) 내 테마에 저장했어요.", Toast.LENGTH_SHORT).show() }
-                        .onFailure { Toast.makeText(context, "테마를 저장하지 못했어요.", Toast.LENGTH_SHORT).show() }
+                        .onSuccess { Toast.makeText(context, context.mkString(R.string.mk_theme_saved, "name" to name), Toast.LENGTH_SHORT).show() }
+                        .onFailure { Toast.makeText(context, context.mkString(R.string.mk_theme_save_failed), Toast.LENGTH_SHORT).show() }
                     busy = false
                 }
             },
@@ -386,12 +390,12 @@ fun CurrentThemeCard(onCustomize: () -> Unit) {
     // 꾸민 모양(커스텀)은 테마 목록에 없으므로 따로 이름을 붙인다.
     val current = malangThemes.firstOrNull { isMalangThemeSelected(it, mode, dayThemeId, nightThemeId) }
     val (name, summary) = when {
-        current == null -> "기본 모양" to null
-        current.compId == "custom" -> "꾸민 테마" to "내 테마로 저장해 두면 언제든 다시 쓸 수 있어요."
-        else -> current.name to null
+        current == null -> stringRes(R.string.mk_theme_current_default) to null
+        current.compId == "custom" -> stringRes(R.string.mk_theme_current_custom) to stringRes(R.string.mk_theme_current_custom_summary)
+        else -> stringRes(current.nameRes) to null
     }
     MalangSettingsSection(
-        title = "지금 키보드",
+        title = stringRes(R.string.mk_theme_current),
         items = listOf<@Composable () -> Unit>({
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Text(name, color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -404,7 +408,7 @@ fun CurrentThemeCard(onCustomize: () -> Unit) {
                     KeyboardPreview(subtype = activeSubtype, palette = palette, height = 120.dp)
                 }
                 MalangButton(
-                    "✏️ 꾸미기",
+                    stringRes(R.string.mk_theme_customize_button),
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
                     onClick = onCustomize,
                 )
@@ -435,7 +439,7 @@ fun ThemePickerSection() {
 
     Column {
         Text(
-            "기본 테마",
+            stringRes(R.string.mk_theme_basic),
             modifier = Modifier.padding(start = 4.dp, bottom = 12.dp),
             color = MalangSettingsSection,
             fontSize = 23.sp,
@@ -461,7 +465,7 @@ fun ThemePickerSection() {
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = themeInfo.name,
+                                    text = stringRes(themeInfo.nameRes),
                                     modifier = Modifier.weight(1f),
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
@@ -511,7 +515,7 @@ private fun CustomBgImageSection() {
         scope.launch {
             CustomThemeImage.importSource(context, uri)
                 .onSuccess { cropping = it to true }
-                .onFailure { Toast.makeText(context, "사진을 불러오지 못했어요.", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(context, context.mkString(R.string.mk_photo_load_failed), Toast.LENGTH_SHORT).show() }
             importing = false
         }
     }
@@ -550,7 +554,7 @@ private fun CustomBgImageSection() {
                             // 처음 설치한 상태(시스템 따라가기)에서는 다크 모드일 때 밤 테마와 섞이므로 커스텀으로 고정한다.
                             applyMalangTheme(prefs, malangThemes.first { it.compId == "custom" })
                         }
-                        .onFailure { Toast.makeText(context, "사진을 저장하지 못했어요.", Toast.LENGTH_SHORT).show() }
+                        .onFailure { Toast.makeText(context, context.mkString(R.string.mk_photo_save_failed), Toast.LENGTH_SHORT).show() }
                     importing = false
                 }
             },
@@ -561,7 +565,7 @@ private fun CustomBgImageSection() {
         add {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                 Text(
-                    if (hasImage) "고른 사진이 키보드 배경으로 깔려요." else "갤러리 사진으로 나만의 키보드를 만들어 보세요.",
+                    if (hasImage) stringRes(R.string.mk_theme_photo_set) else stringRes(R.string.mk_theme_photo_empty),
                     color = MalangText,
                     fontSize = 14.sp,
                 )
@@ -569,9 +573,9 @@ private fun CustomBgImageSection() {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MalangButton(
                         when {
-                            importing -> "불러오는 중…"
-                            hasImage -> "사진 바꾸기"
-                            else -> "사진 고르기"
+                            importing -> stringRes(R.string.mk_common_loading)
+                            hasImage -> stringRes(R.string.mk_photo_change)
+                            else -> stringRes(R.string.mk_theme_photo_pick)
                         },
                         modifier = Modifier.weight(1f),
                         enabled = !importing,
@@ -581,7 +585,7 @@ private fun CustomBgImageSection() {
                     )
                     if (hasImage && sourceFile.isNotEmpty()) {
                         MalangButton(
-                            "위치 맞추기",
+                            stringRes(R.string.mk_theme_photo_position),
                             modifier = Modifier.weight(1f),
                             primary = false,
                             enabled = !importing,
@@ -591,7 +595,7 @@ private fun CustomBgImageSection() {
                 }
                 if (hasImage) {
                     MalangButton(
-                        "사진 지우기",
+                        stringRes(R.string.mk_theme_photo_delete),
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         primary = false,
                         enabled = !importing,
@@ -601,20 +605,20 @@ private fun CustomBgImageSection() {
             }
         }
         if (hasImage) {
-            add { MalangSliderRow(prefs.malang.customBgImageKeyOpacity, "키 불투명도", min = 0, max = 100, step = 5) }
-            add { MalangSliderRow(prefs.malang.customBgImageDim, "사진 위 배경색 덮기", min = 0, max = 80, step = 5) }
+            add { MalangSliderRow(prefs.malang.customBgImageKeyOpacity, stringRes(R.string.mk_theme_key_opacity), min = 0, max = 100, step = 5) }
+            add { MalangSliderRow(prefs.malang.customBgImageDim, stringRes(R.string.mk_theme_photo_dim), min = 0, max = 80, step = 5) }
             if (sourceFile.isNotEmpty()) {
                 add {
                     MalangSliderRow(
-                        prefs.malang.customBgImageBlur, "사진 흐리게", min = 0, max = 10,
+                        prefs.malang.customBgImageBlur, stringRes(R.string.mk_theme_photo_blur), min = 0, max = 10,
                         enabled = !importing,
-                        valueLabel = { if (it == 0) "없음" else "${it}단계" },
+                        valueLabel = (stringRes(R.string.mk_common_none) to stringRes(R.string.mk_theme_blur_step)).let { (none, step) -> { v: Int -> if (v == 0) none else step.replace("{n}", "$v") } },
                     )
                 }
             }
         }
     }
-    MalangSettingsSection(title = "배경 사진", items = items)
+    MalangSettingsSection(title = stringRes(R.string.mk_theme_tab_photo), items = items)
 }
 
 /** 내 테마: 꾸며서 저장했거나 받은 테마. 누르면 적용, 길게 누르면 공유·이름 바꾸기·지우기. */
@@ -637,8 +641,8 @@ fun MyThemesSection() {
         busy = true
         scope.launch {
             CustomThemeLibrary.import(context, prefs, uri)
-                .onSuccess { Toast.makeText(context, "'${it.name}'을(를) 내 테마에 넣었어요.", Toast.LENGTH_SHORT).show() }
-                .onFailure { Toast.makeText(context, "말랑키 테마 파일이 아니에요.", Toast.LENGTH_SHORT).show() }
+                .onSuccess { Toast.makeText(context, context.mkString(R.string.mk_theme_imported, "name" to it.name), Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(context, context.mkString(R.string.mk_theme_not_theme_file), Toast.LENGTH_SHORT).show() }
             busy = false
         }
     }
@@ -648,7 +652,7 @@ fun MyThemesSection() {
             Column(modifier = Modifier.padding(vertical = 14.dp)) {
                 if (themes.isEmpty()) {
                     Text(
-                        "꾸미기에서 '내 테마로 저장'을 누르면 여기에 모여요. 누르면 바로 적용돼요.",
+                        stringRes(R.string.mk_theme_mine_empty),
                         modifier = Modifier.padding(horizontal = 16.dp),
                         color = MalangText,
                         fontSize = 14.sp,
@@ -670,7 +674,7 @@ fun MyThemesSection() {
                                             scope.launch {
                                                 CustomThemeLibrary.apply(context, prefs, theme)
                                                     .onSuccess { applyMalangTheme(prefs, customTheme) }
-                                                    .onFailure { Toast.makeText(context, "테마를 불러오지 못했어요.", Toast.LENGTH_SHORT).show() }
+                                                    .onFailure { Toast.makeText(context, context.mkString(R.string.mk_theme_load_failed), Toast.LENGTH_SHORT).show() }
                                                 busy = false
                                             }
                                         },
@@ -697,14 +701,14 @@ fun MyThemesSection() {
                         }
                     }
                     Text(
-                        "누르면 적용, 길게 누르면 공유·이름 바꾸기·지우기",
+                        stringRes(R.string.mk_theme_mine_hint),
                         modifier = Modifier.padding(start = 16.dp, top = 8.dp),
                         color = MalangSettingsSummary,
                         fontSize = 12.sp,
                     )
                 }
                 MalangButton(
-                    "받은 테마 파일 가져오기",
+                    stringRes(R.string.mk_theme_import_file),
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
                     primary = false,
                     enabled = !busy && themes.size < CustomThemeLibrary.MaxThemes,
@@ -714,7 +718,7 @@ fun MyThemesSection() {
             }
         }
     }
-    MalangSettingsSection(title = "내 테마", items = items)
+    MalangSettingsSection(title = stringRes(R.string.mk_theme_mine), items = items)
 
     managing?.let { theme ->
         AlertDialog(
@@ -736,29 +740,29 @@ fun MyThemesSection() {
                             fontSize = 16.sp,
                         )
                     }
-                    MenuRow("공유하기") {
+                    MenuRow(stringRes(R.string.mk_theme_share)) {
                         managing = null
                         scope.launch {
                             CustomThemeLibrary.export(context, theme)
                                 .onSuccess { file -> shareThemeFile(context, file) }
-                                .onFailure { Toast.makeText(context, "테마 파일을 만들지 못했어요.", Toast.LENGTH_SHORT).show() }
+                                .onFailure { Toast.makeText(context, context.mkString(R.string.mk_theme_file_failed), Toast.LENGTH_SHORT).show() }
                         }
                     }
-                    MenuRow("이름 바꾸기") { managing = null; naming = theme }
-                    MenuRow("지우기") {
+                    MenuRow(stringRes(R.string.mk_theme_rename)) { managing = null; naming = theme }
+                    MenuRow(stringRes(R.string.mk_common_delete)) {
                         managing = null
                         scope.launch { CustomThemeLibrary.delete(context, prefs, theme.id) }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { managing = null }) { Text("닫기", color = MalangSettingsSummary) }
+                TextButton(onClick = { managing = null }) { Text(stringRes(R.string.mk_common_close), color = MalangSettingsSummary) }
             },
         )
     }
     naming?.let { theme ->
         ThemeNameDialog(
-            title = "이름 바꾸기",
+            title = stringRes(R.string.mk_theme_rename),
             initialName = theme.name,
             onDismiss = { naming = null },
             onConfirm = { name ->
@@ -777,7 +781,7 @@ private fun shareThemeFile(context: Context, file: File) {
         putExtra(Intent.EXTRA_STREAM, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(Intent.createChooser(send, "테마 공유하기"))
+    context.startActivity(Intent.createChooser(send, context.mkString(R.string.mk_theme_share_title)))
 }
 
 @Composable
@@ -797,17 +801,17 @@ private fun ThemeNameDialog(
                 value = name,
                 onValueChange = { name = it.take(20) },
                 singleLine = true,
-                placeholder = { Text("테마 이름") },
+                placeholder = { Text(stringRes(R.string.mk_theme_name_hint)) },
             )
         },
         confirmButton = {
             TextButton(
                 enabled = name.isNotBlank(),
                 onClick = { onConfirm(name.trim()) },
-            ) { Text("저장", color = MalangSettingsSection) }
+            ) { Text(stringRes(R.string.mk_common_save), color = MalangSettingsSection) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("닫기", color = MalangSettingsSummary) }
+            TextButton(onClick = onDismiss) { Text(stringRes(R.string.mk_common_close), color = MalangSettingsSummary) }
         },
     )
 }

@@ -66,6 +66,8 @@ import dev.malangkey.app.apptheme.MalangSettingsSection
 import dev.malangkey.app.apptheme.MalangSettingsSummary
 import dev.malangkey.app.apptheme.MalangSettingsTitle
 import dev.malangkey.subtypeManager
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 private val ItemHeight = 68.dp
 
@@ -74,7 +76,7 @@ private val ItemHeight = 68.dp
  * switch key and swipe gestures cycle through them.
  */
 @Composable
-fun KeyboardOrderScreen() = MalangSettingsScreen(title = "내 키보드 순서") {
+fun KeyboardOrderScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_kb_order)) {
     val context = LocalContext.current
     val keyboardManager by context.keyboardManager()
     val subtypeManager by context.subtypeManager()
@@ -98,7 +100,7 @@ fun KeyboardOrderScreen() = MalangSettingsScreen(title = "내 키보드 순서")
             dragOffset = 0f
         }
 
-        MalangInfoCard("오른쪽 ≡ 를 끌어서 순서를 바꿔 보세요. 지구본 키와 스페이스바 좌우 밀기로 이 순서대로 바뀌어요.")
+        MalangInfoCard(stringRes(R.string.mk_kb_order_info))
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             order.forEachIndexed { index, subtype ->
@@ -180,7 +182,7 @@ private fun KeyboardOrderItem(
             )
             if (isActive) {
                 Text(
-                    text = "사용 중",
+                    text = stringRes(R.string.mk_kb_order_in_use),
                     fontSize = 12.sp,
                     color = MalangSettingsSummary,
                 )
@@ -194,19 +196,20 @@ private fun KeyboardOrderItem(
         ) {
             Icon(
                 imageVector = Icons.Default.DragHandle,
-                contentDescription = "순서 바꾸기",
+                contentDescription = stringRes(R.string.mk_kb_order_drag),
                 tint = MalangSettingsSummary,
             )
         }
     }
 }
 
+@Composable
 private fun subtypeLabel(
     subtype: Subtype,
     layouts: Map<LayoutType, Map<dev.malangkey.lib.ext.ExtensionComponentName, dev.malangkey.ime.keyboard.LayoutArrangementComponent>>,
 ): String {
     val layout = layouts[LayoutType.CHARACTERS]?.get(subtype.layoutMap.characters)
-    return keyboardDisplayName(subtype.primaryLocale, layout?.label)
+    return keyboardDisplayName(subtype.primaryLocale, localizedLayoutLabel(layout?.label))
 }
 
 private fun <T> List<T>.swapped(i: Int, j: Int): List<T> = toMutableList().apply {

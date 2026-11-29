@@ -36,28 +36,31 @@ import dev.malangkey.nlpManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import kotlinx.coroutines.launch
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.lib.mkString
+import dev.malangkey.R
 
 @Composable
-fun DictionaryScreen() = MalangSettingsScreen(title = "사용자 사전") {
+fun DictionaryScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_dict_title)) {
     val prefs by FlorisPreferenceStore
     val navController = LocalNavController.current
     val florisEnabled by prefs.dictionary.enableFlorisUserDictionary.collectAsState()
     val systemEnabled by prefs.dictionary.enableSystemUserDictionary.collectAsState()
 
     MalangSettingsSection(
-        title = "말랑키 사전",
+        title = stringRes(R.string.mk_dict_malang),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.dictionary.enableFlorisUserDictionary,
-                    title = "말랑키 사전 사용",
-                    summary = "말랑키 안에만 저장되는 나만의 단어를 추천에 써요.",
+                    title = stringRes(R.string.mk_dict_malang_use),
+                    summary = stringRes(R.string.mk_dict_malang_use_summary),
                 )
             },
             {
                 MalangNavRow(
-                    title = "말랑키 사전 관리",
-                    summary = "단어와 줄임말을 추가하거나 지워요.",
+                    title = stringRes(R.string.mk_dict_malang_manage),
+                    summary = stringRes(R.string.mk_dict_malang_manage_summary),
                     enabled = florisEnabled,
                     onClick = { navController.navigate(Routes.Settings.UserDictionary(UserDictionaryType.FLORIS)) },
                 )
@@ -66,19 +69,19 @@ fun DictionaryScreen() = MalangSettingsScreen(title = "사용자 사전") {
     )
 
     MalangSettingsSection(
-        title = "시스템 사전",
+        title = stringRes(R.string.mk_dict_system),
         items = listOf(
             {
                 MalangSwitchRow(
                     prefs.dictionary.enableSystemUserDictionary,
-                    title = "시스템 사전 사용",
-                    summary = "안드로이드에 저장된 개인 사전 단어도 추천에 써요.",
+                    title = stringRes(R.string.mk_dict_system_use),
+                    summary = stringRes(R.string.mk_dict_system_use_summary),
                 )
             },
             {
                 MalangNavRow(
-                    title = "시스템 사전 관리",
-                    summary = "다른 키보드와 함께 쓰는 개인 사전이에요.",
+                    title = stringRes(R.string.mk_dict_system_manage),
+                    summary = stringRes(R.string.mk_dict_system_manage_summary),
                     enabled = systemEnabled,
                     onClick = { navController.navigate(Routes.Settings.UserDictionary(UserDictionaryType.SYSTEM)) },
                 )
@@ -87,7 +90,7 @@ fun DictionaryScreen() = MalangSettingsScreen(title = "사용자 사전") {
     )
 
     MalangSettingsSection(
-        title = "학습 기록",
+        title = stringRes(R.string.mk_dict_learning),
         items = listOf(
             {
                 JapaneseLearningResetRow()
@@ -105,26 +108,26 @@ private fun JapaneseLearningResetRow() {
     var showDialog by remember { mutableStateOf(false) }
 
     MalangNavRow(
-        title = "일본어 학습 기록 지우기",
-        summary = "일본어 변환에서 자주 고른 후보를 앞에 보여 주려고 기억한 내용을 지워요.",
+        title = stringRes(R.string.mk_dict_ja_learning_clear),
+        summary = stringRes(R.string.mk_dict_ja_learning_clear_summary),
         onClick = { showDialog = true },
     )
 
     if (showDialog) {
         JetPrefAlertDialog(
-            title = "일본어 학습 기록 지우기",
-            confirmLabel = "지우기",
+            title = stringRes(R.string.mk_dict_ja_learning_clear),
+            confirmLabel = stringRes(R.string.mk_common_delete),
             onConfirm = {
                 showDialog = false
                 scope.launch {
                     nlpManager.clearJapaneseLearning()
-                    Toast.makeText(context, "일본어 학습 기록을 지웠어요.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.mkString(R.string.mk_dict_ja_learning_cleared), Toast.LENGTH_SHORT).show()
                 }
             },
-            dismissLabel = "닫기",
+            dismissLabel = stringRes(R.string.mk_common_close),
             onDismiss = { showDialog = false },
         ) {
-            Text("변환 후보 순서가 처음 상태로 돌아가요. 사용자 사전의 단어는 지워지지 않아요.")
+            Text(stringRes(R.string.mk_dict_ja_learning_clear_desc))
         }
     }
 }

@@ -49,6 +49,8 @@ import dev.malangkey.app.settings.MalangJuaFont
 import dev.malangkey.app.apptheme.MalangSettingsBorder
 import dev.malangkey.app.apptheme.MalangSettingsCard
 import dev.malangkey.app.apptheme.MalangSettingsScreen
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 private data class TestMessage(val text: String, val mine: Boolean)
 
@@ -58,15 +60,17 @@ private data class TestMessage(val text: String, val mine: Boolean)
  */
 @Composable
 fun KeyboardTestScreen() = MalangSettingsScreen(
-    title = "키보드 테스트",
+    title = stringRes(R.string.mk_test_title),
     scrollable = false,
     showTestInput = false,
 ) {
     run {
+        val helloText = stringRes(R.string.mk_test_hello)
+        val tryText = stringRes(R.string.mk_test_try)
         val messages = remember {
             mutableStateListOf(
-                TestMessage("안녕하세요! 말랑키 테스트 채팅방이에요 😊", mine = false),
-                TestMessage("아래 입력창에 자유롭게 입력해 보세요.", mine = false),
+                TestMessage(helloText, mine = false),
+                TestMessage(tryText, mine = false),
             )
         }
         var input by remember { mutableStateOf("") }
@@ -115,7 +119,7 @@ fun KeyboardTestScreen() = MalangSettingsScreen(
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                 ) {
                     if (input.isEmpty()) {
-                        Text("메시지 입력", color = MalangText.copy(alpha = 0.4f), fontSize = 16.sp)
+                        Text(stringRes(R.string.mk_test_message_hint), color = MalangText.copy(alpha = 0.4f), fontSize = 16.sp)
                     }
                     BasicTextField(
                         value = input,
@@ -139,7 +143,7 @@ fun KeyboardTestScreen() = MalangSettingsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "보내기",
+                        contentDescription = stringRes(R.string.mk_test_send),
                         tint = MalangCream,
                         modifier = Modifier.size(20.dp),
                     )

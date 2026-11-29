@@ -42,6 +42,8 @@ import dev.malangkey.ime.window.FoldState
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
 import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 /**
  * 글자 자판. 넓은 화면(펼침·가로·태블릿)의 격자 자판(천지인·20키 등)은 삼성 키보드의 '한 손 키보드'처럼
@@ -86,24 +88,24 @@ fun TextKeyboardWithWideGrid(evaluator: ComputingEvaluator) {
                 GridWideAlignment.LEFT -> {
                     TextKeyboardLayout(modifier = Modifier.width(keyboardWidth), evaluator = evaluator)
                     SideControls(freeWidth, height) {
-                        SideButton(Icons.AutoMirrored.Default.KeyboardArrowRight, "가운데로") { moveTo(GridWideAlignment.CENTER) }
-                        SideButton(Icons.Default.OpenInFull, "넓게") { expand() }
+                        SideButton(Icons.AutoMirrored.Default.KeyboardArrowRight, stringRes(R.string.mk_grid_to_center)) { moveTo(GridWideAlignment.CENTER) }
+                        SideButton(Icons.Default.OpenInFull, stringRes(R.string.mk_grid_expand)) { expand() }
                     }
                 }
                 GridWideAlignment.CENTER -> {
                     SideControls(freeWidth / 2, height) {
-                        SideButton(Icons.AutoMirrored.Default.KeyboardArrowLeft, "왼쪽으로") { moveTo(GridWideAlignment.LEFT) }
+                        SideButton(Icons.AutoMirrored.Default.KeyboardArrowLeft, stringRes(R.string.mk_grid_to_left)) { moveTo(GridWideAlignment.LEFT) }
                     }
                     TextKeyboardLayout(modifier = Modifier.width(keyboardWidth), evaluator = evaluator)
                     SideControls(freeWidth / 2, height) {
-                        SideButton(Icons.AutoMirrored.Default.KeyboardArrowRight, "오른쪽으로") { moveTo(GridWideAlignment.RIGHT) }
-                        SideButton(Icons.Default.OpenInFull, "넓게") { expand() }
+                        SideButton(Icons.AutoMirrored.Default.KeyboardArrowRight, stringRes(R.string.mk_grid_to_right)) { moveTo(GridWideAlignment.RIGHT) }
+                        SideButton(Icons.Default.OpenInFull, stringRes(R.string.mk_grid_expand)) { expand() }
                     }
                 }
                 GridWideAlignment.RIGHT -> {
                     SideControls(freeWidth, height) {
-                        SideButton(Icons.AutoMirrored.Default.KeyboardArrowLeft, "가운데로") { moveTo(GridWideAlignment.CENTER) }
-                        SideButton(Icons.Default.OpenInFull, "넓게") { expand() }
+                        SideButton(Icons.AutoMirrored.Default.KeyboardArrowLeft, stringRes(R.string.mk_grid_to_center)) { moveTo(GridWideAlignment.CENTER) }
+                        SideButton(Icons.Default.OpenInFull, stringRes(R.string.mk_grid_expand)) { expand() }
                     }
                     TextKeyboardLayout(modifier = Modifier.width(keyboardWidth), evaluator = evaluator)
                 }

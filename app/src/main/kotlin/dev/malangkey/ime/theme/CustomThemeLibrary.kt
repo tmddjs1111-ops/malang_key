@@ -16,6 +16,8 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import java.util.UUID
+import dev.malangkey.lib.mkString
+import dev.malangkey.R
 
 /**
  * 커스텀 테마(색 + 배경 사진)를 여러 개 저장해 두고 골라 쓰는 "내 테마".
@@ -238,7 +240,7 @@ object CustomThemeLibrary {
                     .toMap()
                 val theme = shared.copy(
                     id = id,
-                    name = shared.name.take(20).ifBlank { "받은 테마" },
+                    name = shared.name.take(20).ifBlank { context.mkString(R.string.mk_theme_received) },
                     bgImage = bgImage,
                     bgSource = if (bgImage != null) saveImage(SharedSourceName) else null,
                     dim = shared.dim.coerceIn(0, 80),

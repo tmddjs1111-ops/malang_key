@@ -75,6 +75,7 @@ import dev.malangkey.lib.util.launchUrl
 import dev.malangkey.subtypeManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.florisboard.lib.compose.stringRes
 
 private enum class StepState { DONE, CURRENT, WAITING }
 
@@ -143,7 +144,7 @@ fun SetupScreen() = FlorisScreen {
                     modifier = Modifier.size(96.dp),
                 )
                 Text(
-                    "말랑키에 오신 걸 환영해요",
+                    stringRes(R.string.mk_setup_welcome),
                     color = MalangDarkCard,
                     fontSize = 28.sp,
                     lineHeight = 34.sp,
@@ -151,7 +152,7 @@ fun SetupScreen() = FlorisScreen {
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    if (isReady) "준비가 끝났어요!" else "두 단계만 거치면 바로 쓸 수 있어요.",
+                    if (isReady) stringRes(R.string.mk_setup_ready) else stringRes(R.string.mk_setup_two_steps),
                     color = MalangSettingsSummary,
                     fontSize = 15.sp,
                     textAlign = TextAlign.Center,
@@ -160,28 +161,28 @@ fun SetupScreen() = FlorisScreen {
 
                 SetupStepCard(
                     number = 1,
-                    title = "말랑키 켜기",
-                    description = "휴대폰 설정의 키보드 목록에서 '말랑키'를 켜 주세요. 켜면 자동으로 이 화면으로 돌아와요.",
+                    title = stringRes(R.string.mk_setup_enable_title),
+                    description = stringRes(R.string.mk_setup_enable_desc),
                     state = if (isEnabled) StepState.DONE else StepState.CURRENT,
-                    buttonLabel = "설정 열기",
+                    buttonLabel = stringRes(R.string.mk_setup_open_settings),
                     onClick = { InputMethodUtils.showImeEnablerActivity(context) },
                 )
                 SetupStepCard(
                     number = 2,
-                    title = "말랑키 고르기",
-                    description = "키보드 선택 창에서 '말랑키'를 골라 주세요.",
+                    title = stringRes(R.string.mk_setup_select_title),
+                    description = stringRes(R.string.mk_setup_select_desc),
                     state = when {
                         isSelected -> StepState.DONE
                         isEnabled -> StepState.CURRENT
                         else -> StepState.WAITING
                     },
-                    buttonLabel = "키보드 고르기",
+                    buttonLabel = stringRes(R.string.mk_setup_select_button),
                     onClick = { InputMethodUtils.showImePicker(context) },
                 )
 
                 if (isReady) {
                     Text(
-                        "자판, 소리, 스마트 바, 테마를 1분 안에 골라볼까요?\n귀찮으면 건너뛰고 기본값으로 바로 써도 괜찮아요.",
+                        stringRes(R.string.mk_setup_quick_hint),
                         modifier = Modifier.padding(top = 8.dp),
                         color = MalangSettingsSummary,
                         fontSize = 14.sp,
@@ -200,11 +201,11 @@ fun SetupScreen() = FlorisScreen {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     // 자판을 두 개 이상 고르기 전에는 건너뛰어도 자판 고르는 단계로 보낸다.
-                    MalangButton("건너뛰기", modifier = Modifier.weight(1f), primary = false) {
+                    MalangButton(stringRes(R.string.mk_common_skip), modifier = Modifier.weight(1f), primary = false) {
                         val subtypeManager by context.subtypeManager()
                         if (subtypeManager.subtypes.size >= 2) finish() else navController.navigate(Routes.Setup.Quick)
                     }
-                    MalangButton("간단 설정 시작", modifier = Modifier.weight(2f)) {
+                    MalangButton(stringRes(R.string.mk_setup_quick_start), modifier = Modifier.weight(2f)) {
                         navController.navigate(Routes.Setup.Quick)
                     }
                 }
@@ -217,9 +218,9 @@ fun SetupScreen() = FlorisScreen {
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FooterLink("개인정보처리방침") { context.launchUrl(R.string.florisboard__privacy_policy_url) }
+                FooterLink(stringRes(R.string.mk_common_privacy_policy)) { context.launchUrl(R.string.florisboard__privacy_policy_url) }
                 Text("·", color = MalangSettingsSummary, fontSize = 13.sp)
-                FooterLink("앱 정보") { navController.navigate(Routes.Settings.About) }
+                FooterLink(stringRes(R.string.mk_common_app_info)) { navController.navigate(Routes.Settings.About) }
             }
         }
     }
@@ -258,7 +259,7 @@ private fun SetupStepCard(
                 contentAlignment = Alignment.Center,
             ) {
                 if (state == StepState.DONE) {
-                    Icon(Icons.Default.Check, contentDescription = "완료", tint = MalangSettingsCard, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Check, contentDescription = stringRes(R.string.mk_common_done), tint = MalangSettingsCard, modifier = Modifier.size(20.dp))
                 } else {
                     Text("$number", color = MalangSettingsCard, fontSize = 17.sp, fontFamily = JuaFontFamily)
                 }
@@ -273,7 +274,7 @@ private fun SetupStepCard(
                 fontFamily = JuaFontFamily,
             )
             if (state == StepState.DONE) {
-                Text("완료", color = MalangSettingsSection, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(stringRes(R.string.mk_common_done), color = MalangSettingsSection, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (state != StepState.DONE) {

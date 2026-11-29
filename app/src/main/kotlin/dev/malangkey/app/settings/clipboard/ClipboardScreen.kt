@@ -63,6 +63,8 @@ import dev.malangkey.ime.clipboard.QuickPhraseTriggerKey
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import org.florisboard.lib.compose.stringRes
+import dev.malangkey.R
 
 private const val QuickPhraseSlots = 15
 
@@ -71,36 +73,37 @@ private const val QuickPhraseSlots = 15
  * 상용구는 암호화 없이 저장되고 팝업에 그대로 보이므로 비밀번호 같은 값은 예시로 권하지 않는다.
  */
 private val QuickPhraseHints = listOf(
-    "집 주소" to "예: 서울시 마포구 말랑로 12, 101동 1001호",
-    "계좌번호" to "예: 말랑은행 123-456-789012",
-    "이메일" to "예: malang@example.com",
-    "전화번호" to "예: 010-1234-5678",
-    "회사 주소" to "예: 서울시 중구 세종대로 110",
-    "자주 쓰는 링크" to "예: https://open.kakao.com/…",
-)
-
-private val TriggerKeyEntries = listOf(
-    QuickPhraseTriggerKey.PERIOD to "마침표(.)",
-    QuickPhraseTriggerKey.COMMA to "쉼표(,)",
-    QuickPhraseTriggerKey.ENTER to "엔터(Enter)",
+    R.string.mk_qp_hint_home to R.string.mk_qp_hint_home_ex,
+    R.string.mk_qp_hint_account to R.string.mk_qp_hint_account_ex,
+    R.string.mk_qp_hint_email to R.string.mk_qp_hint_email_ex,
+    R.string.mk_qp_hint_phone to R.string.mk_qp_hint_phone_ex,
+    R.string.mk_qp_hint_office to R.string.mk_qp_hint_office_ex,
+    R.string.mk_qp_hint_link to R.string.mk_qp_hint_link_ex,
 )
 
 @Composable
-fun ClipboardScreen() = MalangSettingsScreen(title = "클립보드") {
+private fun triggerKeyEntries() = listOf(
+    QuickPhraseTriggerKey.PERIOD to stringRes(R.string.mk_qp_key_period),
+    QuickPhraseTriggerKey.COMMA to stringRes(R.string.mk_qp_key_comma),
+    QuickPhraseTriggerKey.ENTER to stringRes(R.string.mk_qp_key_enter),
+)
+
+@Composable
+fun ClipboardScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_clipboard_title)) {
     val prefs by FlorisPreferenceStore
     val triggerKey by prefs.clipboard.quickPhraseTriggerKey.collectAsState()
 
-    val triggerKeyName = TriggerKeyEntries.first { it.first == triggerKey }.second
-    MalangInfoCard("키보드에서 $triggerKeyName 키를 길게 누르면 상용구 표가 뜨고, 원하는 칸에서 손을 떼면 바로 입력돼요. 모든 키보드 레이아웃에서 동작해요.")
+    val triggerKeyName = triggerKeyEntries().first { it.first == triggerKey }.second
+    MalangInfoCard(stringRes(R.string.mk_qp_info, "key" to triggerKeyName))
 
     MalangSettingsSection(
-        title = "클립보드",
+        title = stringRes(R.string.mk_clipboard_title),
         items = listOf(
-            { MalangChoiceRow(prefs.clipboard.quickPhraseTriggerKey, "상용구 호출 키", TriggerKeyEntries) },
+            { MalangChoiceRow(prefs.clipboard.quickPhraseTriggerKey, stringRes(R.string.mk_qp_trigger_key), triggerKeyEntries()) },
             {
                 MalangChoiceRow(
                     prefs.clipboard.quickPhrasesGridRows,
-                    title = "상용구 표 크기",
+                    title = stringRes(R.string.mk_qp_grid_size),
                     entries = listOf(3, 4, 5).map { it to "$it x 3" },
                 )
             },
@@ -141,14 +144,14 @@ fun QuickPhraseGridEditor() {
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("상용구 편집", color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text("칸을 눌러 문구를 넣거나 바꿀 수 있어요.", color = MalangSettingsSummary, fontSize = 13.sp)
+        Text(stringRes(R.string.mk_qp_edit_title), color = MalangSettingsTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(stringRes(R.string.mk_qp_edit_desc), color = MalangSettingsSummary, fontSize = 13.sp)
         for (r in 0 until 3) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (c in 0 until columns) {
                     val index = r * columns + c
                     val phrase = quickPhrases.getOrElse(index) { "" }
-                    val hint = hintsByIndex[index]?.first
+                    val hint = hintsByIndex[index]?.first?.let { stringRes(it) }
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -197,7 +200,8 @@ fun QuickPhraseGridEditor() {
             containerColor = MalangSettingsCard,
             title = {
                 Text(
-                    hintsByIndex[index]?.let { "${it.first} 상용구" } ?: "${index / columns + 1}행 ${index % columns + 1}열 상용구",
+                    hintsByIndex[index]?.let { stringRes(R.string.mk_qp_named, "name" to stringRes(it.first)) }
+                        ?: stringRes(R.string.mk_qp_cell, "row" to index / columns + 1, "col" to index % columns + 1),
                     color = MalangSettingsTitle,
                     fontFamily = JuaFontFamily,
                     fontSize = 20.sp,
@@ -207,7 +211,7 @@ fun QuickPhraseGridEditor() {
                 OutlinedTextField(
                     value = editingText,
                     onValueChange = { editingText = it },
-                    placeholder = { Text(hintsByIndex[index]?.second ?: "예: 감사합니다!, 지금 가요") },
+                    placeholder = { Text(hintsByIndex[index]?.second?.let { stringRes(it) } ?: stringRes(R.string.mk_qp_placeholder)) },
                     maxLines = 2,
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -221,7 +225,7 @@ fun QuickPhraseGridEditor() {
                 TextButton(onClick = {
                     save(index, editingText.trim())
                     editingIndex = -1
-                }) { Text("저장", color = MalangSettingsSection, fontWeight = FontWeight.Bold) }
+                }) { Text(stringRes(R.string.mk_common_save), color = MalangSettingsSection, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 Row {
@@ -229,9 +233,9 @@ fun QuickPhraseGridEditor() {
                         TextButton(onClick = {
                             save(index, "")
                             editingIndex = -1
-                        }) { Text("지우기", color = MalangSettingsDanger) }
+                        }) { Text(stringRes(R.string.mk_common_delete), color = MalangSettingsDanger) }
                     }
-                    TextButton(onClick = { editingIndex = -1 }) { Text("닫기", color = MalangSettingsSummary) }
+                    TextButton(onClick = { editingIndex = -1 }) { Text(stringRes(R.string.mk_common_close), color = MalangSettingsSummary) }
                 }
             },
         )

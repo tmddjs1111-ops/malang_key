@@ -43,7 +43,7 @@ import org.florisboard.lib.compose.stringRes
 
 @Composable
 fun ProjectLicenseScreen() = MalangSettingsScreen(
-    title = "말랑키 라이선스",
+    title = stringRes(R.string.mk_about_license),
     subtitle = "Apache License 2.0",
     scrollable = false,
     showTestInput = false,

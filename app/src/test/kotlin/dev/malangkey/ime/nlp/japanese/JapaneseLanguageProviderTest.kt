@@ -40,4 +40,15 @@ class JapaneseLanguageProviderTest : FunSpec({
     test("supports half-width katakana readings") {
         determineJapaneseComposingRange("abcﾆﾎﾝ", 0).shouldBe(EditorRange(3, 6))
     }
+
+    test("keeps a romaji n waiting after kana in the reading") {
+        determineJapaneseComposingRange("前の文 にほn", 0).shouldBe(EditorRange(4, 7))
+        resolvePendingRomajiN("にほn").shouldBe("にほん")
+        resolvePendingRomajiN("にほん").shouldBe("にほん")
+    }
+
+    test("does not treat an n after Latin text or committed kana as a reading") {
+        determineJapaneseComposingRange("plain", 0).shouldBe(EditorRange.Unspecified)
+        determineJapaneseComposingRange("かなn", 2).shouldBe(EditorRange.Unspecified)
+    }
 })

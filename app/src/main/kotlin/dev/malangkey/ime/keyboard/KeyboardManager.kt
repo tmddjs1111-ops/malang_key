@@ -785,7 +785,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         if (!content.composing.isValid || content.composing.length == 0) return false
         val composingText = content.composingText
         if (composingText.isEmpty()) return false
-        return editorInstance.finalizeComposingText(composingText)
+        return editorInstance.finalizeComposingText(
+            dev.malangkey.ime.nlp.japanese.resolvePendingRomajiN(composingText),
+        )
     }
 
     /** 確定 키: 입력 중이면 가나 그대로 확정하고, 아니면 보통 엔터로 동작한다. */

@@ -49,10 +49,23 @@ internal fun determineJapaneseComposingRange(
     val end = textBeforeSelection.length
     val lowerBound = localLastCommitPosition.coerceIn(0, end)
     var start = end
+    // Romaji input leaves the last ん as a plain n until the next key (nihon → にほn). It is still part of the
+    // reading, so keep it inside the range instead of cutting the reading off before it.
+    if (start - 1 > lowerBound && textBeforeSelection[start - 1].let { it == 'n' || it == 'N' } &&
+        textBeforeSelection[start - 2].isJapaneseComposingCharacter()
+    ) {
+        start--
+    }
     while (start > lowerBound && textBeforeSelection[start - 1].isJapaneseComposingCharacter()) {
         start--
     }
     return if (start < end) EditorRange(start, end) else EditorRange.Unspecified
+}
+
+/** Turns a romaji n still waiting at the end of the reading into ん (にほn → にほん). */
+internal fun resolvePendingRomajiN(reading: CharSequence): String {
+    val text = reading.toString()
+    return if (text.length > 1 && text.last().let { it == 'n' || it == 'N' }) text.dropLast(1) + "ん" else text
 }
 
 /**
@@ -246,7 +259,7 @@ class JapaneseLanguageProvider(val context: Context) : SpellingProvider, Suggest
             return emptyList()
         }
 
-        val composingText = content.composingText
+        val composingText = resolvePendingRomajiN(content.composingText)
         val queryText = normalizeReading(composingText)
         val suggestions = mutableListOf<SuggestionCandidate>()
 

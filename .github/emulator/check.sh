@@ -78,7 +78,8 @@ shot 07_custom_from_pink_keyboard
 # 5) 꾸민 모양을 내 테마로 저장 → 테마 탭 위쪽 이름과 내 테마 목록
 open_route settings/theme
 scroll_to '내 테마로 저장'
-tap_text "내 테마로 저장"
+# 꾸미기 화면에는 떠 있는 탭 막대가 없고, 저장 버튼은 아래 입력창 바로 위에 있다. 아래쪽이어도 그대로 누른다.
+tap_text "내 테마로 저장" nav
 shot 08_save_dialog
 tap_text "저장"
 sleep 2
@@ -88,7 +89,7 @@ scroll_to '받은 테마 파일 가져오기'
 shot 10_my_themes
 
 # 5b) 기본 테마 전체: 분류 탭마다 목록을 찍고, 테마마다 키보드를 띄운다. (테마가 못 읽히면 기본 크림색으로 뜬다)
-for category in "밝은 테마:light" "어두운 테마:dark" "그라데이션:gradient"; do
+for category in "밝은 테마:light" "어두운 테마:dark" "그라데이션:gradient" "과일:fruit"; do
   open_theme_tab
   tap_text "${category%%:*}"
   # 분류 탭이 화면 아래쪽에 걸려 있으므로, 테마 목록이 보이게 조금 올린다.
@@ -99,15 +100,17 @@ for pair in "밝은 테마:라벤더:lavender" "밝은 테마:피치:peach" "밝
             "밝은 테마:민트 그린:mint" "밝은 테마:스카이 블루:sky" "밝은 테마:기본 화이트:white" \
             "어두운 테마:다크 초콜릿:chocolate" "어두운 테마:라벤더 나이트:lavender_night" "어두운 테마:미드나잇:midnight" \
             "그라데이션:라벤더 드림:lavender_dream" "그라데이션:피치 선셋:peach_sunset" "그라데이션:소다:soda" \
-            "그라데이션:오로라:aurora" "그라데이션:새벽:dawn"; do
+            "그라데이션:오로라:aurora" "그라데이션:새벽:dawn" \
+            "과일:딸기:strawberry" "과일:수박:watermelon" "과일:포도:grape" "과일:복숭아:fruit_peach" \
+            "과일:레몬:lemon" "과일:블루베리:blueberry" "과일:키위:kiwi" "과일:체리:cherry" "과일:민트초코:mint_choco"; do
   IFS=: read -r category name slug <<< "$pair"
   pick_theme "$category" "$name"
   show_keyboard
   shot "14_theme_${slug}"
 done
-# 그라데이션 위의 이모지 화면(새벽), 그라데이션에서 시작한 꾸미기
-adb shell input tap 629 1750     # 스마트바 이모지
-shot 15_gradient_emoji
+# 무늬 테마 위의 이모지 화면(민트초코), 그라데이션에서 시작한 꾸미기
+adb shell input tap 540 1750     # 스마트바 이모지 (아이콘 x: 111·321·540·756·972)
+shot 15_pattern_emoji
 adb shell input keyevent KEYCODE_BACK
 pick_theme "그라데이션" "라벤더 드림"
 open_theme_tab
@@ -176,7 +179,7 @@ shot 31_typed_annyeong
 adb shell input tap 86 2214      # ?123
 shot 32_symbols
 adb shell input tap 86 2214      # 가 (되돌아가기)
-adb shell input tap 629 1750     # 스마트바 이모지
+adb shell input tap 540 1750     # 스마트바 이모지 (아이콘 x: 111·321·540·756·972)
 shot 33_emoji_panel
 adb shell input keyevent KEYCODE_BACK
 show_keyboard

@@ -88,6 +88,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import dev.malangkey.R
 import dev.malangkey.app.LocalNavController
@@ -132,6 +133,7 @@ enum class MalangThemeCategory(@androidx.annotation.StringRes val label: Int) {
     LIGHT(R.string.mk_theme_cat_light),
     DARK(R.string.mk_theme_cat_dark),
     GRADIENT(R.string.mk_theme_cat_gradient),
+    FRUIT(R.string.mk_theme_cat_fruit),
 }
 
 data class MalangThemeInfo(
@@ -165,6 +167,15 @@ val malangThemes = listOf(
     MalangThemeInfo("dev.malangkey.gradient", "soda", R.string.mk_theme_name_soda, Color(0xFFCFE6F4), category = MalangThemeCategory.GRADIENT),
     MalangThemeInfo("dev.malangkey.gradient", "aurora", R.string.mk_theme_name_aurora, Color(0xFF14203A), true, MalangThemeCategory.GRADIENT),
     MalangThemeInfo("dev.malangkey.gradient", "dawn", R.string.mk_theme_name_dawn, Color(0xFF2E2147), true, MalangThemeCategory.GRADIENT),
+    MalangThemeInfo("dev.malangkey.fruit", "strawberry", R.string.mk_theme_name_fruit_strawberry, Color(0xFFF46A80), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "watermelon", R.string.mk_theme_name_fruit_watermelon, Color(0xFFFF7A80), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "grape", R.string.mk_theme_name_fruit_grape, Color(0xFFB49BEA), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "peach", R.string.mk_theme_name_fruit_peach, Color(0xFFFFE0D3), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "lemon", R.string.mk_theme_name_fruit_lemon, Color(0xFFFFF3B0), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "blueberry", R.string.mk_theme_name_fruit_blueberry, Color(0xFFCBD5F6), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "kiwi", R.string.mk_theme_name_fruit_kiwi, Color(0xFFD9EFB4), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "cherry", R.string.mk_theme_name_fruit_cherry, Color(0xFFFFF4E6), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "mint_choco", R.string.mk_theme_name_fruit_mint_choco, Color(0xFFA9E7D2), category = MalangThemeCategory.FRUIT),
     MalangThemeInfo("dev.malangkey.colors", "custom", R.string.mk_theme_name_custom, Color(0xFFE0E0E0))
 )
 
@@ -177,13 +188,14 @@ fun currentThemeCategory(
     .firstOrNull { it.compId != "custom" && isMalangThemeSelected(it, mode, dayThemeId, nightThemeId) }
     ?.category ?: MalangThemeCategory.LIGHT
 
-/** 밝은 테마 · 어두운 테마 · 그라데이션 탭. */
+/** 밝은 테마 · 어두운 테마 · 그라데이션 · 과일 탭. 네 칸이라 글자를 조금 줄인다. */
 @Composable
 fun ThemeCategoryTabs(selected: MalangThemeCategory, onSelect: (MalangThemeCategory) -> Unit) {
     MalangSegmentedTabs(
         labels = MalangThemeCategory.entries.map { stringRes(it.label) },
         selectedIndex = selected.ordinal,
         onSelect = { onSelect(MalangThemeCategory.entries[it]) },
+        fontSize = 15.sp,
     )
 }
 
@@ -350,7 +362,12 @@ fun ThemeScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_theme_cus
 
 /** 둥근 칸 안에 글자 탭을 나란히 둔다. 고른 칸은 흰 카드처럼 떠 보인다. */
 @Composable
-fun MalangSegmentedTabs(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit) {
+fun MalangSegmentedTabs(
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    fontSize: TextUnit = 16.sp,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -373,7 +390,7 @@ fun MalangSegmentedTabs(labels: List<String>, selectedIndex: Int, onSelect: (Int
                 Text(
                     label,
                     color = if (selected) MalangSettingsSection else MalangSettingsSummary,
-                    fontSize = 16.sp,
+                    fontSize = fontSize,
                     fontFamily = MalangJuaFont,
                     maxLines = 1,
                     softWrap = false,

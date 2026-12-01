@@ -13,11 +13,12 @@
     "--action-bg-pressed": "#D05A48",
     "--popup-bg": "#FFF7F3",
     "--hint-fg": "rgba(74, 42, 38, 0.55)",
+    "--board-fg": "#4A2A26",
     "--shape": "rounded-corner(12dp, 12dp, 12dp, 12dp)"
   },
   "window": {
     "background": "var(--bg)",
-    "foreground": "var(--key-fg)",
+    "foreground": "var(--board-fg)",
     "background-image": "uri(`flex:/images/peach_sunset.png`)",
     "content-scale": "fill-bounds"
   },
@@ -257,25 +258,25 @@
     "background": "transparent"
   },
   "smartbar-action-key": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-action-tile": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-action-tile-icon": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-action-tile-text": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-shared-actions-toggle": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-extended-actions-toggle": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-candidate-word": {
-    "foreground": "var(--key-fg)",
+    "foreground": "var(--board-fg)",
     "padding": "10dp 0dp",
     "margin": "4dp"
   },

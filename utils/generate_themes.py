@@ -7,6 +7,7 @@
     python3 utils/generate_themes.py --preview a.png # 모든 테마를 키보드 모양으로 그려 한 장에 모은다 (Pillow 필요)
 
 테마마다 같은 규칙(글자키·기능키·엔터, 눌림, 힌트, 팝업, 스마트바)을 갖도록 손으로 고치지 말고 여기서 고친다.
+과일 테마의 무늬 그림은 utils/theme_patterns.py 가 그린다 (Pillow 필요).
 테마 id 는 사용자 설정(dayThemeId 등)과 저장한 내 테마(baseTheme)에 남아 있으므로 바꾸지 않는다.
 
 키 코드는 app/src/main/kotlin/dev/malangkey/ime/text/key/KeyCode.kt 를 따른다.
@@ -22,6 +23,7 @@ import zlib
 import struct
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 THEME_DIR = os.path.join(ROOT, "app", "src", "main", "assets", "ime", "theme")
 SCHEMA = "https://schemas.florisboard.org/snygg/v2/stylesheet"
 
@@ -71,7 +73,7 @@ SHAPE = "rounded-corner(12dp, 12dp, 12dp, 12dp)"
 #   gradient  그라데이션 그림 정의 (없으면 단색 테마)
 # ---------------------------------------------------------------------------
 
-LIGHT, DARK, GRADIENT = "light", "dark", "gradient"
+LIGHT, DARK, GRADIENT, FRUIT = "light", "dark", "gradient", "fruit"
 
 
 def rgba(r, g, b, a):
@@ -236,7 +238,71 @@ THEMES = [
             ((1.00, 1.00), 0.55, "#552B58"),
         ]),
     ),
+
+    # ---- 과일 ----
+    # 판에 무늬 그림(theme_patterns.py)을 깔고, 키는 흰 바탕에 과일색 테두리. 판 색(bg)은 그림 맨 아래 색이다.
+    # board_fg 는 판 위에 바로 놓이는 스마트바 아이콘·추천 글자의 색.
+    dict(
+        ext="dev.malangkey.fruit", id="strawberry", label="딸기 (Strawberry)", category=FRUIT, pattern="strawberry",
+        board="#F46A80", board_fg="#4E0F1E",
+        key="#FFF5F6", fg="#7A2234", pressed="#FFE1E7", fn="#FFD7DE", fn_fg="#7A2234", fn_pressed="#FFC2CD",
+        accent="#3F9A4B", accent_fg="#FFFFFF", accent_pressed="#35863F", popup="#FFF5F6", border="#FFC9D3",
+    ),
+    dict(
+        ext="dev.malangkey.fruit", id="watermelon", label="수박 (Watermelon)", category=FRUIT, pattern="watermelon",
+        board="#FF7A80", board_fg="#5A1420",
+        key="#FFF3F2", fg="#6B1F2A", pressed="#FFE0DF", fn="#FFD6D4", fn_fg="#6B1F2A", fn_pressed="#FFC2BF",
+        accent="#3D9A4D", accent_fg="#FFFFFF", accent_pressed="#338541", popup="#FFF3F2", border="#FFC4C4",
+    ),
+    dict(
+        ext="dev.malangkey.fruit", id="grape", label="포도 (Grape)", category=FRUIT, pattern="grape",
+        board="#B49BEA",
+        key="#FCFAFF", fg="#3E2670", pressed="#EFE8FD", fn="#E6DBFB", fn_fg="#3E2670", fn_pressed="#D6C6F7",
+        accent="#6E46C6", accent_fg="#FFFFFF", accent_pressed="#5D37B0", popup="#FCFAFF", border="#D8C8F6",
+    ),
+    dict(
+        ext="dev.malangkey.fruit", id="peach", label="복숭아 (Peach)", category=FRUIT, pattern="peach",
+        board="#FFE0D3",
+        key="#FFF9F5", fg="#6B3A2E", pressed="#FFEDE5", fn="#FFD9CC", fn_fg="#6B3A2E", fn_pressed="#FFC8B7",
+        accent="#DE5F55", accent_fg="#FFFFFF", accent_pressed="#C94F46", popup="#FFF9F5", border="#FFD2C3",
+    ),
+    dict(
+        ext="dev.malangkey.fruit", id="lemon", label="레몬 (Lemon)", category=FRUIT, pattern="lemon",
+        board="#FFF3B0",
+        key="#FFFEF5", fg="#5A4A12", pressed="#FFF6CC", fn="#FFE98C", fn_fg="#5A4A12", fn_pressed="#FFE070",
+        accent="#5A9E34", accent_fg="#FFFFFF", accent_pressed="#4C8A2B", popup="#FFFEF5", border="#F2DE84",
+    ),
+    dict(
+        ext="dev.malangkey.fruit", id="blueberry", label="블루베리 (Blueberry)", category=FRUIT, pattern="blueberry",
+        board="#CBD5F6",
+        key="#F8F9FF", fg="#262E5E", pressed="#E6EAFB", fn="#DDE3FB", fn_fg="#262E5E", fn_pressed="#C9D1F5",
+        accent="#4B5BB7", accent_fg="#FFFFFF", accent_pressed="#3E4DA3", popup="#F8F9FF", border="#C2CBF0",
+    ),
+    dict(
+        ext="dev.malangkey.fruit", id="kiwi", label="키위 (Kiwi)", category=FRUIT, pattern="kiwi",
+        board="#D9EFB4",
+        key="#FBFFF0", fg="#2E4418", pressed="#EEF7DA", fn="#E4F4C4", fn_fg="#2E4418", fn_pressed="#D3EBA8",
+        accent="#8B6B47", accent_fg="#FFFFFF", accent_pressed="#765A3B", popup="#FBFFF0", border="#D5EDAE",
+    ),
+    dict(
+        ext="dev.malangkey.fruit", id="cherry", label="체리 (Cherry)", category=FRUIT, pattern="cherry",
+        board="#FFF4E6",
+        key="#FFFFFF", fg="#5B2A2A", pressed="#FBEDE5", fn="#FCE3DA", fn_fg="#5B2A2A", fn_pressed="#F7D2C6",
+        accent="#E2405A", accent_fg="#FFFFFF", accent_pressed="#CC3149", popup="#FFFFFF", border="#F4D9C6",
+    ),
+    dict(
+        ext="dev.malangkey.fruit", id="mint_choco", label="민트초코 (Mint Choco)", category=FRUIT, pattern="mint_choco",
+        board="#A9E7D2",
+        key="#F3FFF9", fg="#3B2A22", pressed="#DDF6EC", fn="#5A3A2C", fn_fg="#C3F5E2", fn_pressed="#6E4A39",
+        accent="#4A2C21", accent_fg="#C3F5E2", accent_pressed="#5E3A2C", popup="#F3FFF9", border="#8FD8BD",
+    ),
 ]
+
+# 과일 테마 공통: 키 테두리 1.5dp, 불투명한 키 아래 옅은 그림자.
+for _t in THEMES:
+    if _t.get("pattern"):
+        _t.setdefault("border_width", "1.5dp")
+        _t.setdefault("shadow", ("1dp", rgba(0, 0, 0, 0.12)))
 
 # 예전부터 팩에 있던 테마. 앱의 테마 목록에는 없지만, 예전에 고른 사람의 설정이 깨지지 않게 남긴다. (파일은 건드리지 않는다)
 LEGACY = {
@@ -261,6 +327,11 @@ PACKS = {
         title="말랑키 그라데이션 테마",
         description="부드러운 그라데이션 배경을 깐 말랑키 테마 패키지입니다.",
         order=["lavender_dream", "peach_sunset", "soda", "aurora", "dawn"],
+    ),
+    "dev.malangkey.fruit": dict(
+        title="말랑키 과일 테마",
+        description="딸기·수박·포도처럼 귀여운 과일 무늬를 깐 말랑키 테마 패키지입니다.",
+        order=["strawberry", "watermelon", "grape", "peach", "lemon", "blueberry", "kiwi", "cherry", "mint_choco"],
     ),
 }
 
@@ -322,6 +393,8 @@ def contrast(a, b):
 
 def stylesheet(t):
     is_gradient = t.get("gradient") is not None
+    is_pattern = t.get("pattern") is not None
+    has_picture = is_gradient or is_pattern
     hint = with_alpha(t["fg"], 0.55)
     defines = {
         # --bg 는 키 팝업 말풍선 등 불투명해야 하는 곳의 바탕에도 쓴다 (FlorisImeTheme 의 팝업 기본값).
@@ -337,17 +410,24 @@ def stylesheet(t):
         "--action-bg-pressed": css(t["accent_pressed"]),
         "--popup-bg": css(t["popup"]),
         "--hint-fg": css(hint),
+        # 판 위에 바로 놓이는 스마트바 아이콘·추천 글자·패널 글자의 색
+        "--board-fg": css(t.get("board_fg", t["fg"])),
         "--shape": SHAPE,
     }
     s = {"$schema": SCHEMA, "@defines": defines}
 
-    window = {"background": "var(--bg)", "foreground": "var(--key-fg)"}
+    window = {"background": "var(--bg)", "foreground": "var(--board-fg)"}
     if is_gradient:
         window["background-image"] = "uri(`flex:/images/%s.png`)" % t["id"]
         # 그림을 키보드 크기에 맞춰 늘린다. 그라데이션이라 늘려도 티가 나지 않고, 위아래 끝 색이 늘 보인다.
         window["content-scale"] = "fill-bounds"
+    elif is_pattern:
+        window["background-image"] = "uri(`flex:/images/%s.png`)" % t["id"]
+        # 무늬는 늘리면 찌그러지므로 비율을 지켜 채우고 넘치는 쪽을 자른다. 그림이 가로로 넓어서
+        # 휴대폰에서는 높이에 맞춰지고(위·아래 장식이 보임) 양옆이 잘린다.
+        window["content-scale"] = "crop"
     s["window"] = window
-    s["keyboard"] = {"background": "transparent" if is_gradient else "var(--bg)"}
+    s["keyboard"] = {"background": "transparent" if has_picture else "var(--bg)"}
 
     key = {
         "background": "var(--key-bg)",
@@ -356,7 +436,7 @@ def stylesheet(t):
         "shape": "var(--shape)",
     }
     if t.get("border"):
-        key["border-width"] = "1dp"
+        key["border-width"] = t.get("border_width", "1dp")
         key["border-color"] = css(t["border"])
     if t.get("shadow"):
         key["shadow-elevation"] = t["shadow"][0]
@@ -382,13 +462,13 @@ def stylesheet(t):
     # 말풍선의 글꼴 크기·모양·테두리는 FlorisImeTheme 이 채운다. 바탕은 키처럼 밝게 (반투명 키 테마도 불투명하게).
     s["key-popup-box"] = {"background": "var(--popup-bg)", "foreground": "var(--key-fg)"}
 
-    s["smartbar"] = {"background": "transparent" if is_gradient else "var(--bg)"}
+    s["smartbar"] = {"background": "transparent" if has_picture else "var(--bg)"}
     for element in [
         "smartbar-action-key", "smartbar-action-tile", "smartbar-action-tile-icon", "smartbar-action-tile-text",
         "smartbar-shared-actions-toggle", "smartbar-extended-actions-toggle",
     ]:
-        s[element] = {"foreground": "var(--key-fg)"}
-    s["smartbar-candidate-word"] = {"foreground": "var(--key-fg)", "padding": "10dp 0dp", "margin": "4dp"}
+        s[element] = {"foreground": "var(--board-fg)"}
+    s["smartbar-candidate-word"] = {"foreground": "var(--board-fg)", "padding": "10dp 0dp", "margin": "4dp"}
 
     s["clipboard-item-popup"] = {
         "background": "var(--popup-bg)", "foreground": "var(--key-fg)", "shape": "var(--shape)", "shadow-elevation": "4dp",
@@ -523,10 +603,32 @@ for _t in THEMES:
 # 파일 쓰기 / 확인
 # ---------------------------------------------------------------------------
 
+_PATTERN_IMAGES = {}
+
+
+def pattern_image(t):
+    """과일 테마 무늬 그림 (Pillow Image). 판 색(bg)도 그림 맨 아래 색으로 정한다."""
+    if t["id"] not in _PATTERN_IMAGES:
+        import theme_patterns
+        img = theme_patterns.render(t["pattern"], t["board"])
+        _PATTERN_IMAGES[t["id"]] = img
+        t["bg"] = css(theme_patterns.floor_color(img) + (1.0,))
+    return _PATTERN_IMAGES[t["id"]]
+
+
+def pattern_png(t):
+    import io
+    buf = io.BytesIO()
+    pattern_image(t).save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def outputs():
-    """(경로, 내용 바이트) 목록."""
+    """(경로, 내용 바이트) 목록. 무늬 그림은 Pillow 버전에 따라 바이트가 달라질 수 있어 따로 돌려준다."""
     files = []
     for t in THEMES:
+        if t.get("pattern"):
+            pattern_image(t)  # bg 를 먼저 정한다
         path = os.path.join(THEME_DIR, t["ext"], "stylesheets", t["id"] + ".json")
         files.append((path, dump(stylesheet(t)).encode()))
         if t.get("gradient"):
@@ -537,12 +639,18 @@ def outputs():
     return files
 
 
+def pattern_outputs():
+    return [(os.path.join(THEME_DIR, t["ext"], "images", t["id"] + ".png"), t) for t in THEMES if t.get("pattern")]
+
+
 def check_contrast():
     """글자가 잘 읽히는지 본다. 반투명 키는 판 위에 얹은 색으로 재고, 그라데이션은 가장 나쁜 곳을 잰다."""
     problems = []
     for t in THEMES:
         if t.get("gradient"):
             boards = {px + (1.0,) for row in gradient_pixels(t["gradient"]) for px in row}
+        elif t.get("pattern"):
+            boards = {parse(t["board"])}  # 과일 테마의 키는 불투명하다
         else:
             boards = {parse(t["bg"])}
         # 반투명 유리 키는 아래 그림에 따라 대비가 달라져서, 가장 나쁜 곳에서 AA(4.5) 를 넘으면 된다.
@@ -555,6 +663,12 @@ def check_contrast():
             ratio = min(contrast(over(back, board), front) for board in boards)
             if ratio < need:
                 problems.append("%s/%s %s: %.2f < %.1f" % (t["ext"], t["id"], name, ratio, need))
+        # 스마트바 아이콘·추천 글자는 판(무늬 테마는 무늬 바탕색) 위에 바로 놓인다.
+        board = (t["board"] if "board" in t else t["bg"]) if not t.get("gradient") else None
+        if board is not None:
+            ratio = contrast(board, t.get("board_fg", t["fg"]))
+            if ratio < 4.5:
+                problems.append("%s/%s board text: %.2f < 4.5" % (t["ext"], t["id"], ratio))
     return problems
 
 
@@ -582,6 +696,20 @@ def main():
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as f:
                 f.write(data)
+    # 무늬 그림은 Pillow 로 그려서 버전마다 바이트가 조금씩 다를 수 있다. --check 는 있는지만 보고,
+    # 쓸 때는 늘 새로 그린다.
+    for path, t in pattern_outputs():
+        if args.check:
+            if not os.path.exists(path):
+                stale.append(os.path.relpath(path, ROOT))
+            continue
+        data = pattern_png(t)
+        old = open(path, "rb").read() if os.path.exists(path) else None
+        if old != data:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(data)
+            stale.append(os.path.relpath(path, ROOT))
     if args.check:
         if stale or problems:
             for p in stale:

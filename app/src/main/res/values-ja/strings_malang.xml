@@ -373,6 +373,16 @@
     <string name="mk_theme_cat_light">ライト</string>
     <string name="mk_theme_cat_dark">ダーク</string>
     <string name="mk_theme_cat_gradient">グラデ</string>
+    <string name="mk_theme_name_fruit_strawberry">いちご</string>
+    <string name="mk_theme_name_fruit_watermelon">スイカ</string>
+    <string name="mk_theme_name_fruit_grape">ぶどう</string>
+    <string name="mk_theme_name_fruit_peach">もも</string>
+    <string name="mk_theme_name_fruit_lemon">レモン</string>
+    <string name="mk_theme_name_fruit_blueberry">ブルーベリー</string>
+    <string name="mk_theme_name_fruit_kiwi">キウイ</string>
+    <string name="mk_theme_name_fruit_cherry">さくらんぼ</string>
+    <string name="mk_theme_name_fruit_mint_choco">チョコミント</string>
+    <string name="mk_theme_cat_fruit">フルーツ</string>
     <string name="mk_theme_tab_colors">色</string>
     <string name="mk_theme_tab_photo">背景写真</string>
     <string name="mk_theme_tab_smartbar">スマートバー</string>

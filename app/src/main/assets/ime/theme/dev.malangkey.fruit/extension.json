@@ -1,0 +1,96 @@
+{
+  "$": "ime.extension.theme",
+  "meta": {
+    "id": "dev.malangkey.fruit",
+    "version": "2.0.0",
+    "title": "말랑키 과일 테마",
+    "description": "딸기·수박·포도처럼 귀여운 과일 무늬를 깐 말랑키 테마 패키지입니다.",
+    "maintainers": [
+      "Malang Key"
+    ],
+    "license": "apache-2.0"
+  },
+  "themes": [
+    {
+      "id": "strawberry",
+      "label": "딸기 (Strawberry)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/strawberry.json"
+    },
+    {
+      "id": "watermelon",
+      "label": "수박 (Watermelon)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/watermelon.json"
+    },
+    {
+      "id": "grape",
+      "label": "포도 (Grape)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/grape.json"
+    },
+    {
+      "id": "peach",
+      "label": "복숭아 (Peach)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/peach.json"
+    },
+    {
+      "id": "lemon",
+      "label": "레몬 (Lemon)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/lemon.json"
+    },
+    {
+      "id": "blueberry",
+      "label": "블루베리 (Blueberry)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/blueberry.json"
+    },
+    {
+      "id": "kiwi",
+      "label": "키위 (Kiwi)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/kiwi.json"
+    },
+    {
+      "id": "cherry",
+      "label": "체리 (Cherry)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/cherry.json"
+    },
+    {
+      "id": "mint_choco",
+      "label": "민트초코 (Mint Choco)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/mint_choco.json"
+    }
+  ]
+}

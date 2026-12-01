@@ -13,11 +13,12 @@
     "--action-bg-pressed": "#4A2D25",
     "--popup-bg": "#FFFBEA",
     "--hint-fg": "rgba(49, 29, 24, 0.55)",
+    "--board-fg": "#311D18",
     "--shape": "rounded-corner(12dp, 12dp, 12dp, 12dp)"
   },
   "window": {
     "background": "var(--bg)",
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "keyboard": {
     "background": "var(--bg)"
@@ -256,25 +257,25 @@
     "background": "var(--bg)"
   },
   "smartbar-action-key": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-action-tile": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-action-tile-icon": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-action-tile-text": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-shared-actions-toggle": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-extended-actions-toggle": {
-    "foreground": "var(--key-fg)"
+    "foreground": "var(--board-fg)"
   },
   "smartbar-candidate-word": {
-    "foreground": "var(--key-fg)",
+    "foreground": "var(--board-fg)",
     "padding": "10dp 0dp",
     "margin": "4dp"
   },

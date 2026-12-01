@@ -59,8 +59,9 @@ import kotlin.math.roundToInt
 /**
  * 미리보기에 쓰는 테마 색. [byCode]는 특정 키(엔터, 시프트 등)의 배경·글자색이다.
  * [backgroundImage](커스텀 배경 사진)가 있으면 판 맨 아래에 깔고 [background]를 그 위에 덮는다.
- * [themeImage]는 그라데이션 테마처럼 테마에 들어 있는 배경 그림이다. 사진이 없을 때 판 크기에 맞춰
- * 늘려 깔고, 그때 [background](그림 바닥색)는 덮지 않는다. 판 색 기본값·스마트바 색 등에는 [background]를 쓴다.
+ * [themeImage]는 그라데이션·과일 테마처럼 테마에 들어 있는 배경 그림이다. 사진이 없을 때 판에 깔고, 그때
+ * [background](그림 바닥색)는 덮지 않는다. 판 색 기본값·스마트바 색 등에는 [background]를 쓴다.
+ * [themeImageCrop]이면 키보드처럼 비율을 지켜 채우고 아래에 맞춰 자른다(과일 무늬). 아니면 판 크기로 늘린다(그라데이션).
  */
 data class PreviewPalette(
     val background: Color,
@@ -69,6 +70,7 @@ data class PreviewPalette(
     val byCode: Map<Int, Pair<Color, Color>> = emptyMap(),
     val backgroundImage: ImageBitmap? = null,
     val themeImage: ImageBitmap? = null,
+    val themeImageCrop: Boolean = false,
 ) {
     fun colorsFor(code: Int): Pair<Color, Color> = byCode[code] ?: (keyBackground to keyForeground)
 }
@@ -120,7 +122,8 @@ fun loadPreviewPalette(context: Context, extId: String, compId: String): Preview
         code to ((resolve(obj.prop("background")) ?: keyBackground) to (resolve(obj.prop("foreground")) ?: keyForeground))
     }.toMap()
     val themeImage = window?.prop("background-image")?.let { loadThemeImage(context, extId, it) }
-    PreviewPalette(background, keyBackground, keyForeground, byCode, themeImage = themeImage)
+    val themeImageCrop = window?.prop("content-scale")?.trim() == "crop"
+    PreviewPalette(background, keyBackground, keyForeground, byCode, themeImage = themeImage, themeImageCrop = themeImageCrop)
 }.getOrNull()
 
 private val ThemeColorHex = Regex("""^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$""")
@@ -143,17 +146,29 @@ private fun parseThemeColor(value: String): Color? {
     return null
 }
 
-/** 한 번 읽은 테마 그림. 그라데이션 그림은 아주 작아서 계속 들고 있어도 된다. */
+/** 한 번 읽은 테마 그림. 미리보기용으로 줄여 읽으므로 계속 들고 있어도 된다. */
 private val ThemeImageCache = ConcurrentHashMap<String, ImageBitmap>()
 private val ThemeImageUri = Regex("""uri\(\s*`flex:/([^`]+)`\s*\)""")
 
-/** 테마 팩 안의 그림(`uri(`flex:/images/…`)`)을 읽는다. */
+/** 미리보기는 작아서 그림을 이 너비 근처까지 줄여 읽는다. (과일 무늬 그림 1596px → 798px) */
+private const val ThemeImagePreviewMaxWidth = 640
+
+/** 테마 팩 안의 그림(`uri(`flex:/images/…`)`)을 미리보기 크기로 읽는다. */
 private fun loadThemeImage(context: Context, extId: String, value: String): ImageBitmap? {
     val path = ThemeImageUri.find(value)?.groupValues?.get(1)?.takeIf { ".." !in it } ?: return null
     val assetPath = "ime/theme/$extId/$path"
     ThemeImageCache[assetPath]?.let { return it }
     val image = runCatching {
-        context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.assets.open(assetPath).use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sampleSize = 1
+        while (bounds.outWidth / (sampleSize * 2) >= ThemeImagePreviewMaxWidth) sampleSize *= 2
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = sampleSize
+            // 줄여 읽는 큰 무늬 그림은 메모리를 반으로 쓴다. 작은 그라데이션 그림은 색 계단이 생기지 않게 그대로.
+            if (sampleSize > 1) inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
+        }
+        context.assets.open(assetPath).use { BitmapFactory.decodeStream(it, null, options) }?.asImageBitmap()
     }.getOrNull() ?: return null
     ThemeImageCache[assetPath] = image
     return image
@@ -240,6 +255,7 @@ private fun customPreviewPalette(
     fun Color.or(fallback: Color) = if (this == Color.Unspecified) fallback else this
     // 바탕 테마의 그라데이션 그림은 사진도, 고른 판 색도 없을 때만 그대로 깐다. (키보드도 판 색을 고르면 그림을 뺀다)
     val themeImage = base.themeImage.takeIf { bgImage == null && customBg == Color.Unspecified }
+    val themeImageCrop = base.themeImageCrop
     // 키보드와 같게, 사진이 있으면 판은 덮개로, 키는 반투명하게 그린다.
     val boardAlpha = if (bgImage != null) bgImageDim / 100f else 1f
     val keyAlpha = if (bgImage != null) bgImageKeyOpacity / 100f else 1f
@@ -266,6 +282,7 @@ private fun customPreviewPalette(
         ),
         backgroundImage = bgImage,
         themeImage = themeImage,
+        themeImageCrop = themeImageCrop,
     )
 }
 
@@ -318,9 +335,14 @@ fun KeyboardPreview(
                         Modifier
                             .paint(BitmapPainter(palette.backgroundImage), contentScale = ContentScale.Crop)
                             .background(palette.background)
-                    // 그라데이션은 키보드처럼 판 크기에 맞춰 늘린다. 바닥색은 덮지 않는다.
+                    // 테마 그림은 키보드와 같게 깐다: 그라데이션은 판 크기로 늘리고, 과일 무늬는 비율을 지켜
+                    // 아래에 맞춰 자른다. 바닥색은 덮지 않는다.
                     palette.themeImage != null ->
-                        Modifier.paint(BitmapPainter(palette.themeImage), contentScale = ContentScale.FillBounds)
+                        Modifier.paint(
+                            BitmapPainter(palette.themeImage),
+                            alignment = Alignment.BottomCenter,
+                            contentScale = if (palette.themeImageCrop) ContentScale.Crop else ContentScale.FillBounds,
+                        )
                     else -> Modifier.background(palette.background)
                 }
             )

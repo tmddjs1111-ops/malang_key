@@ -173,8 +173,13 @@ fun BoxScope.ImeWindow() {
     val isEmoticonSearchVisible by keyboardManager.isEmoticonSearchVisible.collectAsState()
     // 가로 화면은 키보드가 납작해서 틀 비율로 쓰면 안 된다. 세로 화면일 때만 기록한다.
     val isPortrait = LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE
-    val isUnfolded by FoldState.isUnfolded.collectAsState()
-    val isFixedWindow = windowSpec is ImeWindowSpec.Fixed && isPortrait &&
+    // 펼친 폴더블은 기본 방향일 때만 기록한다(픽셀 폴드처럼 기본 방향이 가로인 기종도 있다).
+    // 펼친 채로 돌린 화면은 어느 쪽 비율도 아니라서 기록하지 않는다.
+    val isFoldOpen by FoldState.isUnfolded.collectAsState()
+    val isNaturalRotation = rememberIsNaturalRotation()
+    val isUnfolded = isFoldOpen && isNaturalRotation
+    val isFixedWindow = windowSpec is ImeWindowSpec.Fixed &&
+        (if (isFoldOpen) isNaturalRotation else isPortrait) &&
         keyboardState.imeUiMode == ImeUiMode.TEXT && !isEmoticonSearchVisible
     // 배경 사진은 소프트바(내비게이션 바) 위에서 끝낸다. 소프트바 자리는 키보드 배경색으로 남는다.
     val bgImageBottomInset = if (windowSpec is ImeWindowSpec.Fixed) {

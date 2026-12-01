@@ -843,6 +843,21 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "malang__keyboard_window_aspect",
             default = 1.45f,
         )
+        /** 폴더블을 펼쳤을 때의 키보드 가로÷세로 비율. 0이면 아직 펼친 상태로 키보드를 띄운 적이 없다. */
+        val keyboardWindowAspectUnfolded = float(
+            key = "malang__keyboard_window_aspect_unfolded",
+            default = 0f,
+        )
+        /** 폴더블을 펼쳤을 때 쓰는 배경 사진 파일 이름. 비어 있으면 [customBgImageFile]을 쓴다. */
+        val customBgImageFileUnfolded = string(
+            key = "malang__custom_bg_image_file_unfolded",
+            default = "",
+        )
+        /** 펼친 화면용으로 원본에서 잘라 쓴 영역. 형식은 [customBgImageCrop]과 같다. */
+        val customBgImageCropUnfolded = string(
+            key = "malang__custom_bg_image_crop_unfolded",
+            default = "",
+        )
         /** 배경 사진 흐림 단계(0~10). 0이면 흐리게 하지 않는다. */
         val customBgImageBlur = int(
             key = "malang__custom_bg_image_blur",

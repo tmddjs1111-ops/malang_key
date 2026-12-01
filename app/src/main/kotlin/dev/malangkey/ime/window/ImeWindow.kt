@@ -173,6 +173,7 @@ fun BoxScope.ImeWindow() {
     val isEmoticonSearchVisible by keyboardManager.isEmoticonSearchVisible.collectAsState()
     // 가로 화면은 키보드가 납작해서 틀 비율로 쓰면 안 된다. 세로 화면일 때만 기록한다.
     val isPortrait = LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE
+    val isUnfolded by FoldState.isUnfolded.collectAsState()
     val isFixedWindow = windowSpec is ImeWindowSpec.Fixed && isPortrait &&
         keyboardState.imeUiMode == ImeUiMode.TEXT && !isEmoticonSearchVisible
     // 배경 사진은 소프트바(내비게이션 바) 위에서 끝낸다. 소프트바 자리는 키보드 배경색으로 남는다.
@@ -205,8 +206,14 @@ fun BoxScope.ImeWindow() {
                 val bgImageHeightPx = boundsPx.height - with(density) { bgImageBottomInset.roundToPx() }
                 if (isFixedWindow && boundsPx.width > 0 && bgImageHeightPx > 0) {
                     val aspect = boundsPx.width.toFloat() / bgImageHeightPx
-                    if (abs(aspect - prefs.malang.keyboardWindowAspect.get()) > 0.01f) {
-                        scope.launch { prefs.malang.keyboardWindowAspect.set(aspect) }
+                    // 폴더블은 접은 화면과 펼친 화면의 키보드 비율이 크게 달라 따로 기록한다.
+                    val aspectPref = if (isUnfolded) {
+                        prefs.malang.keyboardWindowAspectUnfolded
+                    } else {
+                        prefs.malang.keyboardWindowAspect
+                    }
+                    if (abs(aspect - aspectPref.get()) > 0.01f) {
+                        scope.launch { aspectPref.set(aspect) }
                     }
                 }
             },

@@ -42,6 +42,7 @@ import dev.malangkey.ime.theme.CustomSmartbarIcons
 import dev.malangkey.app.settings.theme.ThemePickerSection
 import dev.malangkey.app.settings.theme.MyThemesSection
 import dev.malangkey.app.settings.theme.CurrentThemeCard
+import dev.malangkey.app.settings.theme.CustomBgImageSection
 import dev.malangkey.ime.theme.CustomThemeImage
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.Font
@@ -468,6 +469,8 @@ private fun ThemeTabContent(
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         CurrentThemeCard(onCustomize = { navController.navigate(Routes.Settings.Theme) })
+        // 배경 사진은 꾸미기 화면에도 같은 설정이 있다. 찾기 쉽도록 테마 탭에도 둔다.
+        CustomBgImageSection()
         ThemePickerSection()
         MyThemesSection()
 

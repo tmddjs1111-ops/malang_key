@@ -661,4 +661,17 @@
     <string name="mk_insta_heartbeat">인스타: 하트비트</string>
     <string name="mk_home_keyboard_card">키보드 선택</string>
     <string name="mk_home_tile_clipboard">클립보드</string>
+    <!-- 폴더블 배경 사진 -->
+    <string name="mk_crop_title_unfolded">펼친 화면 사진 위치 맞추기</string>
+    <string name="mk_crop_unfolded_hint">펼친 상태로 키보드를 한 번 띄우면 틀이 실제 키보드 크기에 정확히 맞춰져요.</string>
+    <string name="mk_theme_photo_custom_only">사진은 꾸민 테마에서 보여요. 사진을 바꾸거나 위치를 맞추면 꾸민 테마로 바뀌어요.</string>
+    <string name="mk_theme_photo_unfolded_position">펼친 화면 위치 맞추기</string>
+    <string name="mk_theme_photo_folded_position">접은 화면 위치 맞추기</string>
+    <string name="mk_theme_photo_unfolded_unset">펼친 화면 위치를 아직 맞추지 않았어요.</string>
+    <string name="mk_theme_photo_fold_separate">접은 화면과 펼친 화면의 사진 위치가 따로 저장돼요.</string>
+    <string name="mk_fold_unfold_title">기기를 펼쳐 주세요</string>
+    <string name="mk_fold_unfold_desc">펼친 화면은 키보드가 넓어서 사진 위치를 따로 맞춥니다. 펼치면 위치 맞추기가 바로 열립니다.</string>
+    <string name="mk_fold_fold_title">기기를 접어 주세요</string>
+    <string name="mk_fold_fold_desc">접은 화면도 사진 위치를 따로 맞춥니다. 접으면 위치 맞추기가 바로 열립니다.</string>
+    <string name="mk_common_later">나중에</string>
 </resources>

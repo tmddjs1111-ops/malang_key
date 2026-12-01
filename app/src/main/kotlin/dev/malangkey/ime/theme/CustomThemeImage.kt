@@ -95,9 +95,16 @@ object CustomThemeImage {
 
     /**
      * 원본 [sourceName]에서 [crop] 영역을 잘라 [blur] 단계(0~10)만큼 흐리게 한 뒤 배경으로 저장하고
-     * 새 배경 파일 이름을 돌려준다. 원본과 새 배경을 뺀 나머지 파일은 지운다.
+     * 새 배경 파일 이름을 돌려준다. 원본·새 배경·[keep]을 뺀 나머지 파일은 지운다.
+     * 접은 화면과 펼친 화면 배경을 따로 두므로, 다른 쪽 배경은 [keep]으로 넘겨 남긴다.
      */
-    suspend fun saveCropped(context: Context, sourceName: String, crop: Crop, blur: Int): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun saveCropped(
+        context: Context,
+        sourceName: String,
+        crop: Crop,
+        blur: Int,
+        keep: Set<String> = emptySet(),
+    ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val source = checkNotNull(loadSource(context, sourceName)) { "Missing source $sourceName" }
             val x = (crop.left * source.width).roundToInt().coerceIn(0, source.width - 1)
@@ -112,8 +119,24 @@ object CustomThemeImage {
             if (blurred !== cropped) blurred.recycle()
             if (cropped !== source) cropped.recycle()
             source.recycle()
-            deleteAllExcept(context, setOf(sourceName, fileName))
+            deleteAllExcept(context, keep + setOf(sourceName, fileName))
             fileName
+        }
+    }
+
+    /** 원본 [sourceName]에서 가로÷세로 [aspect] 비율로 가운데를 꽉 채워 자르는 영역. */
+    suspend fun centerCrop(context: Context, sourceName: String, aspect: Float): Crop? = withContext(Dispatchers.IO) {
+        val file = file(context, sourceName) ?: return@withContext null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || aspect <= 0f) return@withContext null
+        val imageAspect = bounds.outWidth.toFloat() / bounds.outHeight
+        if (imageAspect > aspect) {
+            val w = aspect / imageAspect
+            Crop((1f - w) / 2f, 0f, (1f + w) / 2f, 1f)
+        } else {
+            val h = imageAspect / aspect
+            Crop(0f, (1f - h) / 2f, 1f, (1f + h) / 2f)
         }
     }
 
@@ -161,6 +184,8 @@ object CustomThemeImage {
         prefs.malang.customBgImageFile.set("")
         prefs.malang.customBgImageSource.set("")
         prefs.malang.customBgImageCrop.set("")
+        prefs.malang.customBgImageFileUnfolded.set("")
+        prefs.malang.customBgImageCropUnfolded.set("")
         prefs.malang.customBgImageDim.set(prefs.malang.customBgImageDim.default)
         prefs.malang.customBgImageKeyOpacity.set(prefs.malang.customBgImageKeyOpacity.default)
         prefs.malang.customBgImageBlur.set(prefs.malang.customBgImageBlur.default)

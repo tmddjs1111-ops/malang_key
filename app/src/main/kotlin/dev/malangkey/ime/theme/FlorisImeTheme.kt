@@ -31,6 +31,7 @@ import androidx.compose.ui.text.TextStyle
 import dev.malangkey.app.FlorisPreferenceStore
 import dev.malangkey.ime.text.key.KeyCode
 import dev.malangkey.ime.window.LocalWindowController
+import dev.malangkey.ime.window.FoldState
 import dev.malangkey.keyboardManager
 import dev.malangkey.themeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
@@ -89,6 +90,8 @@ fun FlorisImeTheme(content: @Composable () -> Unit) {
     val customRealEnterKeyBgColor by prefs.malang.customRealEnterKeyBgColor.collectAsState()
     val customRealEnterKeyTextColor by prefs.malang.customRealEnterKeyTextColor.collectAsState()
     val customBgImageFile by prefs.malang.customBgImageFile.collectAsState()
+    val customBgImageFileUnfolded by prefs.malang.customBgImageFileUnfolded.collectAsState()
+    val isUnfolded by FoldState.isUnfolded.collectAsState()
     val customBaseThemeId by prefs.malang.customBaseThemeId.collectAsState()
     val customSmartbarBgColor by prefs.malang.customSmartbarBgColor.collectAsState()
     val customSmartbarIconColor by prefs.malang.customSmartbarIconColor.collectAsState()
@@ -117,6 +120,8 @@ fun FlorisImeTheme(content: @Composable () -> Unit) {
         customRealEnterKeyBgColor,
         customRealEnterKeyTextColor,
         customBgImageFile,
+        customBgImageFileUnfolded,
+        isUnfolded,
         customBaseThemeId,
         customSmartbarBgColor,
         customSmartbarIconColor,
@@ -197,7 +202,11 @@ fun FlorisImeTheme(content: @Composable () -> Unit) {
                     propEditor.properties["foreground"] = SnyggStaticColorValue(customKeyTextColor)
                 }
                 if (hasBgImage) {
-                    propEditor.properties["background-image"] = SnyggUriValue(CustomThemeImage.uriFor(customBgImageFile))
+                    // 펼친 폴더블은 펼친 화면 비율로 따로 잘라 둔 사진을 쓴다. 없으면 접은 화면 사진을 그대로 쓴다.
+                    val imageFile = customBgImageFileUnfolded.takeIf {
+                        isUnfolded && !isLandscape && CustomThemeImage.file(context, it) != null
+                    } ?: customBgImageFile
+                    propEditor.properties["background-image"] = SnyggUriValue(CustomThemeImage.uriFor(imageFile))
                     // 세로 화면은 가로에 맞춰 크기를 고정해야, 창 높이가 바뀌어도 사진이 확대되거나 움직이지 않는다.
                     // 가로 화면은 키보드가 납작해서 가로에 맞추면 사진 아래쪽만 보이므로 꽉 채워 자른다.
                     val scale = if (isLandscape) ContentScale.Crop else ContentScale.FillWidth

@@ -35,7 +35,8 @@ object CustomThemeLibrary {
     private const val SharedJsonName = "theme.json"
     private const val SharedImageName = "bg.jpg"
     private const val SharedSourceName = "src.jpg"
-    private val SharedEntryNames = setOf(SharedJsonName, SharedImageName, SharedSourceName)
+    private const val SharedUnfoldedImageName = "bg_unfolded.jpg"
+    private val SharedEntryNames = setOf(SharedJsonName, SharedImageName, SharedSourceName, SharedUnfoldedImageName)
     private const val MaxSharedEntryBytes = 10 * 1024 * 1024
 
     // 기본값도 모두 적어 둬야, 나중에 기본값이 바뀌어도 공유한 테마가 그대로 보인다.
@@ -56,6 +57,9 @@ object CustomThemeLibrary {
         val bgImage: String? = null,
         val bgSource: String? = null,
         val crop: String = "",
+        /** 폴더블을 펼쳤을 때 쓰는 배경 사진과 자른 영역. 없으면 [bgImage]를 쓴다. */
+        val bgImageUnfolded: String? = null,
+        val cropUnfolded: String = "",
         val dim: Int = 15,
         val keyOpacity: Int = 55,
         val blur: Int = 0,
@@ -110,6 +114,8 @@ object CustomThemeLibrary {
                     bgImage = copy(m.customBgImageFile.get()),
                     bgSource = copy(m.customBgImageSource.get()),
                     crop = m.customBgImageCrop.get(),
+                    bgImageUnfolded = copy(m.customBgImageFileUnfolded.get()),
+                    cropUnfolded = m.customBgImageCropUnfolded.get(),
                     dim = m.customBgImageDim.get(),
                     keyOpacity = m.customBgImageKeyOpacity.get(),
                     blur = m.customBgImageBlur.get(),
@@ -137,6 +143,7 @@ object CustomThemeLibrary {
                 }
                 val bg = copyIn(theme.bgImage, "bg")
                 val src = if (bg.isEmpty()) "" else copyIn(theme.bgSource, "src")
+                val bgUnfolded = if (bg.isEmpty()) "" else copyIn(theme.bgImageUnfolded, "bgu")
                 val m = prefs.malang
                 m.customBaseThemeId.set(parseCustomBaseThemeId(theme.baseTheme)?.toString() ?: "")
                 m.customKeyboardBgColor.set(theme.keyboardBg.toColor())
@@ -158,9 +165,11 @@ object CustomThemeLibrary {
                 m.customBgImageKeyOpacity.set(theme.keyOpacity)
                 m.customBgImageBlur.set(theme.blur)
                 m.customBgImageCrop.set(if (src.isEmpty()) "" else theme.crop)
+                m.customBgImageCropUnfolded.set(if (src.isEmpty() || bgUnfolded.isEmpty()) "" else theme.cropUnfolded)
+                m.customBgImageFileUnfolded.set(bgUnfolded)
                 m.customBgImageSource.set(src)
                 m.customBgImageFile.set(bg)
-                CustomThemeImage.deleteAllExcept(context, setOf(bg, src))
+                CustomThemeImage.deleteAllExcept(context, setOf(bg, src, bgUnfolded))
             }
         }
 
@@ -176,6 +185,7 @@ object CustomThemeLibrary {
             val folder = dir(context, theme.id)
             val image = theme.bgImage?.let { File(folder, it) }?.takeIf { it.isFile }
             val source = theme.bgSource?.let { File(folder, it) }?.takeIf { it.isFile }
+            val unfolded = theme.bgImageUnfolded?.let { File(folder, it) }?.takeIf { it.isFile }
             // 사진 아이콘은 테마 폴더 안 이름(icon_….png) 그대로 항목 이름으로 쓴다.
             val icons = CustomSmartbarIcons.sanitize(theme.smartbarIcons)
                 .filterValues { File(folder, it).isFile }
@@ -183,6 +193,7 @@ object CustomThemeLibrary {
                 id = "",
                 bgImage = image?.let { SharedImageName },
                 bgSource = source?.let { SharedSourceName },
+                bgImageUnfolded = unfolded?.let { SharedUnfoldedImageName },
                 smartbarIcons = icons,
             )
             ZipOutputStream(out.outputStream().buffered()).use { zip ->
@@ -190,7 +201,7 @@ object CustomThemeLibrary {
                 zip.write(json.encodeToString(shared).toByteArray())
                 zip.closeEntry()
                 val iconFiles = icons.values.distinct().map { File(folder, it) to it }
-                for ((file, entryName) in listOf(image to SharedImageName, source to SharedSourceName) + iconFiles) {
+                for ((file, entryName) in listOf(image to SharedImageName, source to SharedSourceName, unfolded to SharedUnfoldedImageName) + iconFiles) {
                     file ?: continue
                     zip.putNextEntry(ZipEntry(entryName))
                     file.inputStream().use { it.copyTo(zip) }
@@ -243,6 +254,7 @@ object CustomThemeLibrary {
                     name = shared.name.take(20).ifBlank { context.mkString(R.string.mk_theme_received) },
                     bgImage = bgImage,
                     bgSource = if (bgImage != null) saveImage(SharedSourceName) else null,
+                    bgImageUnfolded = if (bgImage != null && shared.bgImageUnfolded == SharedUnfoldedImageName) saveImage(SharedUnfoldedImageName) else null,
                     dim = shared.dim.coerceIn(0, 80),
                     keyOpacity = shared.keyOpacity.coerceIn(0, 100),
                     blur = shared.blur.coerceIn(0, 10),

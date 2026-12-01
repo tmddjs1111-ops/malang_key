@@ -74,10 +74,13 @@ fun BgImageCropDialog(
     initialCrop: CustomThemeImage.Crop?,
     onDismiss: () -> Unit,
     onConfirm: (CustomThemeImage.Crop) -> Unit,
+    unfolded: Boolean = false,
 ) {
     val context = LocalContext.current
     val prefs by FlorisPreferenceStore
-    val aspect by prefs.malang.keyboardWindowAspect.collectAsState()
+    val foldedAspect by prefs.malang.keyboardWindowAspect.collectAsState()
+    val unfoldedAspect by prefs.malang.keyboardWindowAspectUnfolded.collectAsState()
+    val aspect = keyboardAspectFor(unfolded, foldedAspect, unfoldedAspect)
     val image by produceState<ImageBitmap?>(initialValue = null, sourceName) {
         value = CustomThemeImage.loadSource(context, sourceName)?.asImageBitmap()
     }
@@ -91,9 +94,22 @@ fun BgImageCropDialog(
                 .background(MalangSettingsCard)
                 .padding(16.dp),
         ) {
-            Text(stringRes(R.string.mk_crop_title), color = MalangSettingsTitle, fontFamily = JuaFontFamily, fontSize = 22.sp)
+            Text(
+                stringRes(if (unfolded) R.string.mk_crop_title_unfolded else R.string.mk_crop_title),
+                color = MalangSettingsTitle,
+                fontFamily = JuaFontFamily,
+                fontSize = 22.sp,
+            )
             Spacer(modifier = Modifier.height(4.dp))
             Text(stringRes(R.string.mk_crop_desc), color = MalangSettingsSummary, fontSize = 14.sp)
+            if (unfolded && unfoldedAspect <= 0f) {
+                Text(
+                    stringRes(R.string.mk_crop_unfolded_hint),
+                    modifier = Modifier.padding(top = 4.dp),
+                    color = MalangSettingsSummary,
+                    fontSize = 13.sp,
+                )
+            }
             Spacer(modifier = Modifier.height(12.dp))
 
             val cropHolder = remember { CropHolder() }
@@ -121,6 +137,16 @@ fun BgImageCropDialog(
             }
         }
     }
+}
+
+/**
+ * 자르기 틀의 가로÷세로 비율. 펼친 화면 비율을 아직 모르면(키보드를 펼친 상태로 띄운 적이 없으면)
+ * 펼친 화면은 접은 화면보다 대략 두 배 넓으므로 접은 화면 비율의 두 배로 어림한다.
+ */
+fun keyboardAspectFor(unfolded: Boolean, foldedAspect: Float, unfoldedAspect: Float): Float = when {
+    !unfolded -> foldedAspect
+    unfoldedAspect > 0f -> unfoldedAspect
+    else -> foldedAspect * 2f
 }
 
 /** 틀 안의 지금 위치를 잘라낼 영역으로 바꾸는 함수를 담는다. 화면을 다시 그릴 필요는 없어서 상태로 두지 않는다. */

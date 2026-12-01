@@ -18,12 +18,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 /**
- * 폴더블 폰이 펼쳐져 있는지 알려준다.
- *
- * 시스템이 접힘 상태가 바뀔 때만 알려주므로(이벤트 방식), 키를 누를 때마다 확인하는 일은 없다.
- * 펼친 화면에만 접는 선(FoldingFeature)이 보고되므로, 그것이 있으면 펼친 상태로 본다.
- */
-/**
  * 화면이 기기 기본 방향(돌리지 않은 상태)인지. 펼친 폴더블은 기종에 따라 기본 방향이 가로(픽셀 폴드)이기도
  * 세로(갤럭시 폴드)이기도 해서, 펼친 화면 사진은 가로·세로 대신 이 값으로 고른다.
  */
@@ -38,6 +32,12 @@ fun rememberIsNaturalRotation(): Boolean {
     }
 }
 
+/**
+ * 폴더블 폰이 펼쳐져 있는지 알려준다.
+ *
+ * 시스템이 접힘 상태가 바뀔 때만 알려주므로(이벤트 방식), 키를 누를 때마다 확인하는 일은 없다.
+ * 펼친 화면에만 접는 선(FoldingFeature)이 보고되므로, 그것이 있으면 펼친 상태로 본다.
+ */
 object FoldState {
     private val _isUnfolded = MutableStateFlow(false)
     val isUnfolded: StateFlow<Boolean> = _isUnfolded.asStateFlow()

@@ -1,39 +1,300 @@
 {
   "$schema": "https://schemas.florisboard.org/snygg/v2/stylesheet",
   "@defines": {
-    "--bg": "#EFFFF6",
-    "--key-bg": "#C1F0D4",
-    "--key-fg": "#3A4B42",
-    "--key-bg-pressed": "#A5E6B8",
-    "--action-bg": "#7AC99A",
+    "--bg": "#CDEBDD",
+    "--key-bg": "#F5FBF8",
+    "--key-fg": "#1E3B30",
+    "--key-bg-pressed": "#E0F1E8",
+    "--fn-bg": "#ADDCC7",
+    "--fn-fg": "#1E3B30",
+    "--fn-bg-pressed": "#97D0B7",
+    "--action-bg": "#3F9C79",
     "--action-fg": "#FFFFFF",
-    "--action-bg-pressed": "#5AB87F",
-    "--shape": "rounded-corner(20dp, 20dp, 20dp, 20dp)"
+    "--action-bg-pressed": "#338868",
+    "--popup-bg": "#F5FBF8",
+    "--hint-fg": "rgba(30, 59, 48, 0.55)",
+    "--shape": "rounded-corner(12dp, 12dp, 12dp, 12dp)"
   },
-  "window": { "background": "var(--bg)" },
-  "keyboard": { "background": "var(--bg)" },
+  "window": {
+    "background": "var(--bg)",
+    "foreground": "var(--key-fg)"
+  },
+  "keyboard": {
+    "background": "var(--bg)"
+  },
   "key": {
     "background": "var(--key-bg)",
     "foreground": "var(--key-fg)",
     "font-size": "20sp",
     "shape": "var(--shape)",
-    "shadow-elevation": "0dp"
+    "shadow-elevation": "1dp",
+    "shadow-color": "rgba(30, 59, 48, 0.12)"
   },
-  "key:pressed": { "background": "var(--key-bg-pressed)" },
-  "key[code=12643]": { "font-size": "26sp" },
-  "key[code=183]": { "font-size": "32sp" },
-  "key[code=12641]": { "font-size": "26sp" },
-  "key[code=32]": { "background": "var(--key-bg)", "foreground": "var(--key-fg)" },
-  "key[code=-9716]": { "background": "var(--action-bg)", "foreground": "var(--action-fg)" },
-  "key[code=-9716]:pressed": { "background": "var(--action-bg-pressed)" },
-  "key[code=10]": { "background": "var(--action-bg)", "foreground": "var(--action-fg)" },
-  "key[code=10]:pressed": { "background": "var(--action-bg-pressed)" },
-  "key[code=-9717]": { "background": "var(--action-bg)", "foreground": "var(--action-fg)" },
-  "key[code=-9717]:pressed": { "background": "var(--action-bg-pressed)" },
-  "key[code=-1]": { "background": "var(--key-bg-pressed)", "foreground": "var(--key-fg)" },
-  "key[code=-5]": { "background": "var(--key-bg-pressed)", "foreground": "var(--key-fg)" },
-  "smartbar": { "background": "var(--bg)" },
-  "smartbar-item": { "foreground": "var(--key-fg)" },
-  "smartbar-candidate-word": { "padding": "10dp 0dp", "margin": "4dp" },
-  "key-hint": { "font-size": "12sp" }
+  "key:pressed": {
+    "background": "var(--key-bg-pressed)"
+  },
+  "key[code=12643]": {
+    "font-size": "26sp"
+  },
+  "key[code=183]": {
+    "font-size": "32sp"
+  },
+  "key[code=12641]": {
+    "font-size": "26sp"
+  },
+  "key[code=32]": {
+    "background": "var(--key-bg)",
+    "foreground": "var(--key-fg)"
+  },
+  "key[code=-11]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-7]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-8]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-201]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-202]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-203]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-204]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-205]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-206]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-207]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-208]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-212]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-213]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-227]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-232]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9701]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9702]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9703]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9710]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9711]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9712]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9713]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9714]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9715]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9716]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=-9718]": {
+    "background": "var(--fn-bg)",
+    "foreground": "var(--fn-fg)"
+  },
+  "key[code=10]": {
+    "background": "var(--action-bg)",
+    "foreground": "var(--action-fg)"
+  },
+  "key[code=-9717]": {
+    "background": "var(--action-bg)",
+    "foreground": "var(--action-fg)"
+  },
+  "key[code=-11]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-7]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-8]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-201]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-202]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-203]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-204]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-205]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-206]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-207]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-208]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-212]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-213]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-227]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-232]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9701]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9702]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9703]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9710]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9711]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9712]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9713]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9714]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9715]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9716]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=-9718]:pressed": {
+    "background": "var(--fn-bg-pressed)"
+  },
+  "key[code=10]:pressed": {
+    "background": "var(--action-bg-pressed)"
+  },
+  "key[code=-9717]:pressed": {
+    "background": "var(--action-bg-pressed)"
+  },
+  "key-hint": {
+    "font-size": "12sp",
+    "foreground": "var(--hint-fg)"
+  },
+  "key-popup-box": {
+    "background": "var(--popup-bg)",
+    "foreground": "var(--key-fg)"
+  },
+  "smartbar": {
+    "background": "var(--bg)"
+  },
+  "smartbar-action-key": {
+    "foreground": "var(--key-fg)"
+  },
+  "smartbar-action-tile": {
+    "foreground": "var(--key-fg)"
+  },
+  "smartbar-action-tile-icon": {
+    "foreground": "var(--key-fg)"
+  },
+  "smartbar-action-tile-text": {
+    "foreground": "var(--key-fg)"
+  },
+  "smartbar-shared-actions-toggle": {
+    "foreground": "var(--key-fg)"
+  },
+  "smartbar-extended-actions-toggle": {
+    "foreground": "var(--key-fg)"
+  },
+  "smartbar-candidate-word": {
+    "foreground": "var(--key-fg)",
+    "padding": "10dp 0dp",
+    "margin": "4dp"
+  },
+  "clipboard-item-popup": {
+    "background": "var(--popup-bg)",
+    "foreground": "var(--key-fg)",
+    "shape": "var(--shape)",
+    "shadow-elevation": "4dp"
+  },
+  "clipboard-item-actions": {
+    "background": "var(--popup-bg)",
+    "foreground": "var(--key-fg)",
+    "shape": "var(--shape)",
+    "shadow-elevation": "4dp"
+  },
+  "clipboard-item-action": {
+    "foreground": "var(--key-fg)"
+  },
+  "clipboard-item-action-icon": {
+    "foreground": "var(--key-fg)"
+  },
+  "clipboard-item-action-text": {
+    "foreground": "var(--key-fg)"
+  }
 }

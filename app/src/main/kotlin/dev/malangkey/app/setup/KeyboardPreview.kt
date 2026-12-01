@@ -53,10 +53,14 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToInt
 
 /**
  * 미리보기에 쓰는 테마 색. [byCode]는 특정 키(엔터, 시프트 등)의 배경·글자색이다.
- * [backgroundImage]가 있으면 판 맨 아래에 깔고 [background]를 그 위에 덮는다.
+ * [backgroundImage](커스텀 배경 사진)가 있으면 판 맨 아래에 깔고 [background]를 그 위에 덮는다.
+ * [themeImage]는 그라데이션 테마처럼 테마에 들어 있는 배경 그림이다. 사진이 없을 때 판 크기에 맞춰
+ * 늘려 깔고, 그때 [background](그림 바닥색)는 덮지 않는다. 판 색 기본값·스마트바 색 등에는 [background]를 쓴다.
  */
 data class PreviewPalette(
     val background: Color,
@@ -64,6 +68,7 @@ data class PreviewPalette(
     val keyForeground: Color,
     val byCode: Map<Int, Pair<Color, Color>> = emptyMap(),
     val backgroundImage: ImageBitmap? = null,
+    val themeImage: ImageBitmap? = null,
 ) {
     fun colorsFor(code: Int): Pair<Color, Color> = byCode[code] ?: (keyBackground to keyForeground)
 }
@@ -94,14 +99,18 @@ fun loadPreviewPalette(context: Context, extId: String, compId: String): Preview
     fun resolve(value: String?): Color? {
         val raw = value?.trim() ?: return null
         val resolved = if (raw.startsWith("var(")) defines[raw.removePrefix("var(").removeSuffix(")").trim()] else raw
-        return resolved?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+        return resolved?.let { parseThemeColor(it) }
     }
 
     fun JsonObject.prop(name: String): String? = this[name]?.jsonPrimitive?.content
 
+    val window = root["window"]?.jsonObject
     val keyboard = root["keyboard"]?.jsonObject
     val key = root["key"]?.jsonObject
-    val background = resolve(keyboard?.prop("background")) ?: return@runCatching null
+    // 그라데이션 테마는 판이 투명하고 창(window)에 그림이 깔린다. 그때 판 색은 창 바탕색(그림 바닥색)이다.
+    val background = resolve(keyboard?.prop("background"))?.takeIf { it.alpha > 0f }
+        ?: resolve(window?.prop("background"))
+        ?: return@runCatching null
     val keyBackground = resolve(key?.prop("background")) ?: return@runCatching null
     val keyForeground = resolve(key?.prop("foreground")) ?: return@runCatching null
     val codeRule = Regex("""^key\[code=(-?\d+)]$""")
@@ -110,8 +119,45 @@ fun loadPreviewPalette(context: Context, extId: String, compId: String): Preview
         val obj = rule.jsonObject
         code to ((resolve(obj.prop("background")) ?: keyBackground) to (resolve(obj.prop("foreground")) ?: keyForeground))
     }.toMap()
-    PreviewPalette(background, keyBackground, keyForeground, byCode)
+    val themeImage = window?.prop("background-image")?.let { loadThemeImage(context, extId, it) }
+    PreviewPalette(background, keyBackground, keyForeground, byCode, themeImage = themeImage)
 }.getOrNull()
+
+private val ThemeColorHex = Regex("""^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$""")
+private val ThemeColorRgba = Regex("""^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([0-9]*\.?[0-9]+)\s*)?\)$""")
+
+/** 스타일시트의 색 글자를 Snygg 와 같은 규칙으로 읽는다. #RRGGBB, #RRGGBBAA, rgb(), rgba(), transparent. */
+private fun parseThemeColor(value: String): Color? {
+    val raw = value.trim()
+    if (raw == "transparent") return Color.Transparent
+    ThemeColorHex.matchEntire(raw)?.let { match ->
+        val rgb = match.groupValues[1].toLong(16)
+        val alpha = match.groupValues[2].ifEmpty { "FF" }.toLong(16)
+        return Color((alpha shl 24) or rgb)
+    }
+    ThemeColorRgba.matchEntire(raw)?.let { match ->
+        val (r, g, b) = match.groupValues.subList(1, 4).map { it.toInt().coerceIn(0, 255) }
+        val alpha = match.groupValues[4].ifEmpty { "1" }.toFloat().coerceIn(0f, 1f)
+        return Color(r, g, b, (alpha * 255).roundToInt())
+    }
+    return null
+}
+
+/** 한 번 읽은 테마 그림. 그라데이션 그림은 아주 작아서 계속 들고 있어도 된다. */
+private val ThemeImageCache = ConcurrentHashMap<String, ImageBitmap>()
+private val ThemeImageUri = Regex("""uri\(\s*`flex:/([^`]+)`\s*\)""")
+
+/** 테마 팩 안의 그림(`uri(`flex:/images/…`)`)을 읽는다. */
+private fun loadThemeImage(context: Context, extId: String, value: String): ImageBitmap? {
+    val path = ThemeImageUri.find(value)?.groupValues?.get(1)?.takeIf { ".." !in it } ?: return null
+    val assetPath = "ime/theme/$extId/$path"
+    ThemeImageCache[assetPath]?.let { return it }
+    val image = runCatching {
+        context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
+    }.getOrNull() ?: return null
+    ThemeImageCache[assetPath] = image
+    return image
+}
 
 /** 커스텀 테마가 바탕으로 쓰는 테마의 색. 바탕이 없거나 읽지 못하면 기본 크림 테마. */
 fun loadCustomBasePalette(context: Context, baseThemeId: String?): PreviewPalette =
@@ -192,6 +238,8 @@ private fun customPreviewPalette(
     bgImageKeyOpacity: Int,
 ): PreviewPalette {
     fun Color.or(fallback: Color) = if (this == Color.Unspecified) fallback else this
+    // 바탕 테마의 그라데이션 그림은 사진도, 고른 판 색도 없을 때만 그대로 깐다. (키보드도 판 색을 고르면 그림을 뺀다)
+    val themeImage = base.themeImage.takeIf { bgImage == null && customBg == Color.Unspecified }
     // 키보드와 같게, 사진이 있으면 판은 덮개로, 키는 반투명하게 그린다.
     val boardAlpha = if (bgImage != null) bgImageDim / 100f else 1f
     val keyAlpha = if (bgImage != null) bgImageKeyOpacity / 100f else 1f
@@ -217,6 +265,7 @@ private fun customPreviewPalette(
             KeyCode.VIEW_CHARACTERS to special,
         ),
         backgroundImage = bgImage,
+        themeImage = themeImage,
     )
 }
 
@@ -264,13 +313,17 @@ fun KeyboardPreview(
             .height(height)
             .clip(RoundedCornerShape(10.dp))
             .then(
-                if (palette.backgroundImage != null) {
-                    Modifier.paint(BitmapPainter(palette.backgroundImage), contentScale = ContentScale.Crop)
-                } else {
-                    Modifier
+                when {
+                    palette.backgroundImage != null ->
+                        Modifier
+                            .paint(BitmapPainter(palette.backgroundImage), contentScale = ContentScale.Crop)
+                            .background(palette.background)
+                    // 그라데이션은 키보드처럼 판 크기에 맞춰 늘린다. 바닥색은 덮지 않는다.
+                    palette.themeImage != null ->
+                        Modifier.paint(BitmapPainter(palette.themeImage), contentScale = ContentScale.FillBounds)
+                    else -> Modifier.background(palette.background)
                 }
             )
-            .background(palette.background)
             .padding(3.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {

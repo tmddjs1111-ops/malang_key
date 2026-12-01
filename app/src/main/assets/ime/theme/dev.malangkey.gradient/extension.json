@@ -1,0 +1,60 @@
+{
+  "$": "ime.extension.theme",
+  "meta": {
+    "id": "dev.malangkey.gradient",
+    "version": "2.0.0",
+    "title": "말랑키 그라데이션 테마",
+    "description": "부드러운 그라데이션 배경을 깐 말랑키 테마 패키지입니다.",
+    "maintainers": [
+      "Malang Key"
+    ],
+    "license": "apache-2.0"
+  },
+  "themes": [
+    {
+      "id": "lavender_dream",
+      "label": "라벤더 드림 (Lavender Dream)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/lavender_dream.json"
+    },
+    {
+      "id": "peach_sunset",
+      "label": "피치 선셋 (Peach Sunset)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/peach_sunset.json"
+    },
+    {
+      "id": "soda",
+      "label": "소다 (Soda)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": false,
+      "stylesheet": "stylesheets/soda.json"
+    },
+    {
+      "id": "aurora",
+      "label": "오로라 (Aurora)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": true,
+      "stylesheet": "stylesheets/aurora.json"
+    },
+    {
+      "id": "dawn",
+      "label": "새벽 (Dawn)",
+      "authors": [
+        "Malang Key"
+      ],
+      "isNight": true,
+      "stylesheet": "stylesheets/dawn.json"
+    }
+  ]
+}

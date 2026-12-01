@@ -86,7 +86,9 @@ import android.content.Context
 import dev.malangkey.ime.core.Subtype
 import dev.malangkey.ime.core.SubtypePreset
 import dev.malangkey.app.settings.smartbar.MalangSlotsEditor
+import dev.malangkey.app.settings.theme.ThemeCategoryTabs
 import dev.malangkey.app.settings.theme.applyMalangTheme
+import dev.malangkey.app.settings.theme.currentThemeCategory
 import dev.malangkey.app.settings.theme.isMalangThemeSelected
 import dev.malangkey.app.settings.theme.malangThemes
 import dev.malangkey.ime.clipboard.QuickPhraseTriggerKey
@@ -627,8 +629,10 @@ private fun ThemeStep() {
     val palettes = remember(context) {
         themes.associateWith { loadPreviewPalette(context, it.extId, it.compId) ?: DefaultPreviewPalette }
     }
+    var category by rememberSaveable { mutableStateOf(currentThemeCategory(mode, dayThemeId, nightThemeId)) }
 
-    PreviewGrid(themes) { theme, modifier ->
+    ThemeCategoryTabs(selected = category, onSelect = { category = it })
+    PreviewGrid(themes.filter { it.category == category }) { theme, modifier ->
         PreviewCard(
             title = stringRes(theme.nameRes),
             checked = isMalangThemeSelected(theme, mode, dayThemeId, nightThemeId),

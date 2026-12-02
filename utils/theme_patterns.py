@@ -204,36 +204,110 @@ def mint_choco(img):
             d.polygon(pts, fill=hx("#4A2C21", 245))
 
 
-def _grape_bunch(d, x, y, r):
-    d.line([(x, y - r * 2.2), (x + r * 0.4, y - r * 3.1)], fill=hx("#6B8E3A"), width=max(2, round(1.6 * U)))
-    d.ellipse([x + r * 0.2, y - r * 3.5, x + r * 1.7, y - r * 2.5], fill=hx("#7CC47F"))
-    for row_y, n in [(-1.0, 3), (0.0, 3), (1.0, 2), (2.0, 1)]:
+GRAPE_BERRY = ["#5B2C9E", "#6A3BBA", "#7B50CC"]
+GRAPE_LEAF = ["#77C17A", "#5FAF63"]
+
+
+def _grape_berry(d, x, y, r, color):
+    """윤곽과 반짝이는 점이 있는 포도알."""
+    d.ellipse([x - r, y - r, x + r, y + r], fill=hx("#47207F"))
+    d.ellipse([x - r * 0.9, y - r * 0.9, x + r * 0.9, y + r * 0.9], fill=hx(color))
+    d.ellipse([x - r * 0.55, y - r * 0.6, x - r * 0.15, y - r * 0.2], fill=hx("#FFFFFF", 200))
+
+
+def _grape_leaf(d, x, y, s, rot, color):
+    """다섯 갈래로 출렁이는 포도잎과 잎맥."""
+    pts = []
+    for k in range(60):
+        a = k / 60 * 2 * math.pi
+        rr = s * (0.78 + 0.22 * math.cos(5 * a)) * (0.92 if math.sin(a) > 0.6 else 1.0)
+        pts.append((x + rr * math.cos(a + rot), y + rr * math.sin(a + rot)))
+    d.polygon(pts, fill=hx(color))
+    for k in range(5):
+        a = rot - math.pi / 2 + (k - 2) * 0.62
+        d.line([(x, y), (x + s * 0.7 * math.cos(a), y + s * 0.7 * math.sin(a))], fill=hx("#4E9A52"), width=max(1, round(0.9 * U)))
+
+
+def _tendril(d, x, y, s, flip):
+    """돌돌 말린 덩굴손."""
+    pts = []
+    for k in range(40):
+        t = k / 39 * 3.2 * math.pi
+        rr = s * (1 - k / 46)
+        pts.append((x + flip * rr * math.cos(t) * 0.8, y + rr * math.sin(t) * 0.8 + k * 0.05 * U))
+    d.line(pts, fill=hx("#6E9B3F"), width=max(1, round(1.1 * U)), joint="curve")
+
+
+def _grape_bunch(d, rng, x, y, r):
+    """줄기·잎이 달린 포도송이. 위에서 아래로 좁아지는 4-3-3-2-1 또는 3-3-2-1 알."""
+    d.line([(x, y - r * 1.4), (x + r * 0.5, y - r * 2.6)], fill=hx("#6B5A2E"), width=max(2, round(1.5 * U)))
+    _grape_leaf(d, x + r * 1.5, y - r * 2.4, r * 1.25, rng.uniform(-0.6, 0.2), rng.choice(GRAPE_LEAF))
+    rows = [(0, 4), (1, 3), (2, 3), (3, 2), (4, 1)] if rng.random() < 0.5 else [(0, 3), (1, 3), (2, 2), (3, 1)]
+    for row, n in rows:
         for k in range(n):
-            gx = x + (k - (n - 1) / 2) * r * 1.75
-            gy = y + row_y * r * 1.5 - r * 0.8
-            d.ellipse([gx - r, gy - r, gx + r, gy + r], fill=hx("#6A42C0"))
-            d.ellipse([gx - r * 0.55, gy - r * 0.6, gx - r * 0.1, gy - r * 0.15], fill=hx("#A88BEA"))
+            bx = x + (k - (n - 1) / 2) * r * 1.72 + rng.uniform(-0.12, 0.12) * r
+            by = y + row * r * 1.5 + rng.uniform(-0.1, 0.1) * r
+            _grape_berry(d, bx, by, r, rng.choice(GRAPE_BERRY))
 
 
 def grape(img):
+    """
+    포도밭: 위는 연보라에서 아래로 조금 진해지는 바탕에 포도송이를 촘촘히(일부는 잎만) 엇갈려 놓는다.
+    키 사이 틈(줄 사이 약 11dp)과 둘째 줄 양옆에도 송이가 걸리게 간격을 잡았다.
+    위쪽 가장자리는 굵은 덩굴·큰 잎·매달린 알, 아래쪽은 포도알 더미.
+    """
+    grad = Image.new("RGBA", img.size)
+    gd = ImageDraw.Draw(grad)
+    top, bottom = hx("#C6B1F3"), hx("#A98DE5")
+    for yy in range(IH):
+        t = yy / (IH - 1)
+        gd.line([(0, yy), (IW, yy)], fill=tuple(round(top[i] * (1 - t) + bottom[i] * t) for i in range(3)) + (255,))
+    img.alpha_composite(grad)
     d = ImageDraw.Draw(img)
-    rng = random.Random(23)
-    for x, y in scatter(rng, 50 * U, jitter=0.25, top=SB + 10 * U):
-        if rng.random() < 0.85:
-            _grape_bunch(d, x, y, 4.2 * U)
-    # 위쪽 가장자리를 따라 포도 덩굴과 잎
-    vine = hx("#6B8E3A")
-    pts = [(x, 4 * U + 2.5 * U * math.sin(x / (18 * U))) for x in range(0, IW + 1, 4)]
-    d.line(pts, fill=vine, width=max(2, round(1.6 * U)))
-    n = round(IW / (40 * U))
+    rng = random.Random(29)
+    # 잎을 먼저 깔아 송이 뒤로 초록이 비치게 한다
+    for r_i in range(10):
+        for c_i in range(18):
+            x = c_i * 64 * U + (32 * U if r_i % 2 else 0) + rng.uniform(-10, 10) * U
+            y = SB + 8 * U + r_i * 44 * U + rng.uniform(-8, 8) * U
+            if y < IH - 20 * U and rng.random() < 0.55:
+                _grape_leaf(d, x, y, rng.uniform(8, 11) * U, rng.uniform(0, 6.28), rng.choice(GRAPE_LEAF))
+    sx, sy = 34 * U, 30 * U
+    r_i = 0
+    y = SB + 2 * U
+    while y < IH - 16 * U:
+        x = -10 * U + (sx / 2 if r_i % 2 else 0)
+        while x < IW + 10 * U:
+            if rng.random() < 0.8:
+                _grape_bunch(d, rng, x + rng.uniform(-5, 5) * U, y + rng.uniform(-4, 4) * U, rng.uniform(4.0, 4.6) * U)
+            else:
+                _grape_leaf(d, x, y + 6 * U, rng.uniform(7, 9) * U, rng.uniform(0, 6.28), rng.choice(GRAPE_LEAF))
+            if rng.random() < 0.35:
+                _tendril(d, x + 9 * U, y - 6 * U, 4.5 * U, rng.choice([-1, 1]))
+            x += sx
+        y += sy
+        r_i += 1
+    # 아래쪽 포도알 더미 (맨 아래 줄은 바탕색으로 남겨 소프트바 자리와 이어지게)
+    for row, yoff in enumerate([13, 7]):
+        x = (4 if row else 0) * U
+        while x < IW + 6 * U:
+            r = rng.uniform(4.6, 5.4) * U
+            _grape_berry(d, x, IH - yoff * U, r, rng.choice(GRAPE_BERRY))
+            x += r * 1.8
+    # 위쪽 가장자리: 굵은 덩굴, 큰 잎, 덩굴에 매달린 작은 알, 덩굴손
+    vine = [(xx, 5 * U + 2.8 * U * math.sin(xx / (16 * U))) for xx in range(0, IW + 1, 3)]
+    d.line(vine, fill=hx("#6B8E3A"), width=max(2, round(2.4 * U)), joint="curve")
+    n = round(IW / (34 * U))
     for i in range(n):
         lx = (i + 0.5) * IW / n
-        ly = 4 * U + 2.5 * U * math.sin(lx / (18 * U))
-        r = 6.5 * U
-        leaf = [(lx + r * 0.95 * math.cos(a) * (1 + 0.18 * math.cos(5 * a)),
-                 ly + r * 0.75 * math.sin(a) * (1 + 0.18 * math.cos(5 * a)) + r * 0.35)
-                for a in [k * 2 * math.pi / 40 for k in range(40)]]
-        d.polygon(leaf, fill=hx("#7CC47F" if i % 2 else "#6DB56D"))
+        ly = 5 * U + 2.8 * U * math.sin(lx / (16 * U))
+        if i % 3 == 2:
+            for k, (dx, dy) in enumerate([(-2.2, 4), (2.2, 4), (0, 7.6)]):
+                _grape_berry(d, lx + dx * U, ly + dy * U, 2.6 * U, GRAPE_BERRY[k % 3])
+        else:
+            _grape_leaf(d, lx, ly + 3 * U, rng.uniform(7.5, 9.5) * U, rng.uniform(-0.5, 0.5), GRAPE_LEAF[i % 2])
+        if i % 4 == 1:
+            _tendril(d, lx + 7 * U, ly + 2 * U, 3.5 * U, 1)
 
 
 PATTERNS = {

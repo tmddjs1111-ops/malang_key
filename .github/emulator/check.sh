@@ -18,6 +18,13 @@ open_theme_tab() {
   done
 }
 
+# 테마 탭의 기본 테마에서 [1] 분류(밝은 테마·어두운 테마·그라데이션)를 누르고 [2] 테마를 고른다.
+pick_theme() {
+  open_theme_tab
+  tap_text "$1"
+  tap_text "$2"
+}
+
 # 0) 지금 앱 화면 (디자인 비교용). 앱을 한 번 열어야 키보드가 준비된다.
 open_route settings/home
 shot 00a_home
@@ -41,8 +48,7 @@ adb shell input swipe 540 1700 540 700 300
 shot 01d_theme_tab_bottom
 
 # 2) 기본 블랙 → 키보드
-open_theme_tab
-tap_text "기본 블랙"
+pick_theme "어두운 테마" "기본 블랙"
 show_keyboard
 shot 02_black_keyboard
 
@@ -59,8 +65,7 @@ show_keyboard
 shot 04_custom_from_black_keyboard
 
 # 4) 파스텔 핑크 → '꾸미기' → 키보드 (핑크와 같아야 한다)
-open_theme_tab
-tap_text "파스텔 핑크"
+pick_theme "밝은 테마" "파스텔 핑크"
 show_keyboard
 shot 05_pink_keyboard
 open_theme_tab
@@ -73,7 +78,8 @@ shot 07_custom_from_pink_keyboard
 # 5) 꾸민 모양을 내 테마로 저장 → 테마 탭 위쪽 이름과 내 테마 목록
 open_route settings/theme
 scroll_to '내 테마로 저장'
-tap_text "내 테마로 저장"
+# 꾸미기 화면에는 떠 있는 탭 막대가 없고, 저장 버튼은 아래 입력창 바로 위에 있다. 아래쪽이어도 그대로 누른다.
+tap_text "내 테마로 저장" nav
 shot 08_save_dialog
 tap_text "저장"
 sleep 2
@@ -81,6 +87,38 @@ open_theme_tab
 shot 09_theme_tab_after_save
 scroll_to '받은 테마 파일 가져오기'
 shot 10_my_themes
+
+# 5b) 기본 테마 전체: 분류 탭마다 목록을 찍고, 테마마다 키보드를 띄운다. (테마가 못 읽히면 기본 크림색으로 뜬다)
+for category in "밝은 테마:light" "어두운 테마:dark" "그라데이션:gradient" "과일:fruit"; do
+  open_theme_tab
+  tap_text "${category%%:*}"
+  # 분류 탭이 화면 아래쪽에 걸려 있으므로, 테마 목록이 보이게 조금 올린다.
+  adb shell input swipe 540 1500 540 900 300
+  shot "13_tab_${category##*:}"
+done
+for pair in "밝은 테마:라벤더:lavender" "밝은 테마:피치:peach" "밝은 테마:바나나 옐로우:banana" \
+            "밝은 테마:민트 그린:mint" "밝은 테마:스카이 블루:sky" "밝은 테마:기본 화이트:white" \
+            "어두운 테마:다크 초콜릿:chocolate" "어두운 테마:라벤더 나이트:lavender_night" "어두운 테마:미드나잇:midnight" \
+            "그라데이션:라벤더 드림:lavender_dream" "그라데이션:피치 선셋:peach_sunset" "그라데이션:소다:soda" \
+            "그라데이션:오로라:aurora" "그라데이션:새벽:dawn" \
+            "과일:딸기:strawberry" "과일:수박:watermelon" "과일:포도:grape" "과일:복숭아:fruit_peach" \
+            "과일:레몬:lemon" "과일:블루베리:blueberry" "과일:키위:kiwi" "과일:체리:cherry" "과일:민트초코:mint_choco"; do
+  IFS=: read -r category name slug <<< "$pair"
+  pick_theme "$category" "$name"
+  show_keyboard
+  shot "14_theme_${slug}"
+done
+# 무늬 테마 위의 이모지 화면(민트초코), 그라데이션에서 시작한 꾸미기
+adb shell input tap 540 1750     # 스마트바 이모지 (아이콘 x: 111·321·540·756·972)
+shot 15_pattern_emoji
+adb shell input keyevent KEYCODE_BACK
+pick_theme "그라데이션" "라벤더 드림"
+open_theme_tab
+tap_text "✏️ 꾸미기"
+sleep 2
+shot 16_customize_from_lavender_dream
+show_keyboard
+shot 17_custom_from_lavender_dream_keyboard
 
 # 6) 외곽선을 가장 굵게 하고 테마별 키보드 (바닐라에서 외곽선이 안 보이던 문제 확인)
 bounds_of() {
@@ -104,9 +142,9 @@ if [ -n "${y2:-}" ]; then
 fi
 shot 11_outline_max_setting
 # 사진 파일 이름은 영어로 둔다. (릴리스에 올릴 때 한글이 지워져 이름이 겹친다)
-for pair in "말랑키 바닐라:vanilla" "파스텔 핑크:pink" "기본 화이트:white" "기본 블랙:black"; do
-  open_theme_tab
-  tap_text "${pair%%:*}"
+for pair in "밝은 테마:말랑키 바닐라:vanilla" "밝은 테마:파스텔 핑크:pink" "밝은 테마:기본 화이트:white" "어두운 테마:기본 블랙:black"; do
+  IFS=: read -r category name slug <<< "$pair"
+  pick_theme "$category" "$name"
   show_keyboard
   shot "12_outline_${pair##*:}"
 done
@@ -129,8 +167,7 @@ tap_text "빠른 설정"
 shot 22_quick_settings
 
 # 8) 키보드 직접 써 보기 (바닐라 기본 배열 기준 좌표)
-open_theme_tab
-tap_text "말랑키 바닐라"
+pick_theme "밝은 테마" "말랑키 바닐라"
 show_keyboard
 shot 30_keyboard_before_typing
 # ㅇ ㅏ ㄴ ㄴ ㅕ ㅇ → 안녕
@@ -142,7 +179,7 @@ shot 31_typed_annyeong
 adb shell input tap 86 2214      # ?123
 shot 32_symbols
 adb shell input tap 86 2214      # 가 (되돌아가기)
-adb shell input tap 629 1750     # 스마트바 이모지
+adb shell input tap 540 1750     # 스마트바 이모지 (아이콘 x: 111·321·540·756·972)
 shot 33_emoji_panel
 adb shell input keyevent KEYCODE_BACK
 show_keyboard

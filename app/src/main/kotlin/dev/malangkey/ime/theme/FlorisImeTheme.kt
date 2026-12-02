@@ -199,6 +199,9 @@ fun FlorisImeTheme(content: @Composable () -> Unit) {
                 val propEditor = editor.rules.getOrPut(windowRule) { SnyggSinglePropertySetEditor() } as SnyggSinglePropertySetEditor
                 if (isKeyboardBgCustom) {
                     propEditor.properties["background"] = SnyggStaticColorValue(customKeyboardBgColor)
+                    // 바탕 테마의 그라데이션 그림은 판 색을 고르면 뺀다. 사진은 아래에서 다시 넣는다.
+                    propEditor.properties.remove("background-image")
+                    propEditor.properties.remove("content-scale")
                 }
                 if (isKeyTextCustom) {
                     propEditor.properties["foreground"] = SnyggStaticColorValue(customKeyTextColor)
@@ -263,6 +266,11 @@ fun FlorisImeTheme(content: @Composable () -> Unit) {
             }
 
             if (isKeyTextCustom) {
+                // 테마는 힌트(숫자 등)를 글자색보다 옅게 정해 둔다. 글자색을 바꾸면 힌트도 그 색을 옅게 따른다.
+                SnyggRule.fromOrNull(FlorisImeUi.KeyHint.elementName)?.let { hintRule ->
+                    val hintEditor = editor.rules.getOrPut(hintRule) { SnyggSinglePropertySetEditor() } as? SnyggSinglePropertySetEditor
+                    hintEditor?.properties?.set("foreground", SnyggStaticColorValue(customKeyTextColor.copy(alpha = customKeyTextColor.alpha * KeyHintTextAlpha)))
+                }
                 for (element in SmartbarForegroundElements) {
                     val elementRule = SnyggRule.fromOrNull(element)
                     if (elementRule != null) {
@@ -506,6 +514,9 @@ private fun applyBgImagePanels(
     BgImageSolidElements.forEach { set(it, solidBackground) }
     BgImageItemElements.forEach { set(it, itemBackground) }
 }
+
+/** 키 힌트 글자를 키 글자색보다 옅게 칠하는 비율. (utils/generate_themes.py 의 테마와 같다) */
+private const val KeyHintTextAlpha = 0.55f
 
 /** 스마트바의 아이콘·글자를 칠하는 요소. 커스텀 글자색이나 스마트바 아이콘 색이 여기에 들어간다. */
 private val SmartbarForegroundElements = listOf(

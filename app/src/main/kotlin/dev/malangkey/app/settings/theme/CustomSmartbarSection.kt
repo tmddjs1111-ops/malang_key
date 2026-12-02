@@ -34,7 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,11 +96,16 @@ fun SmartbarPreviewStrip(basePalette: PreviewPalette, modifier: Modifier = Modif
     val iconPicked by prefs.malang.customSmartbarIconColor.collectAsState()
     val keyTextPicked by prefs.malang.customKeyTextColor.collectAsState()
     val bgImageFile by prefs.malang.customBgImageFile.collectAsState()
+    val boardPicked by prefs.malang.customKeyboardBgColor.collectAsState()
     // 사진 테마에서는 스마트바가 사진 위에 비치므로 미리보기 줄도 비워 둔다.
     val background = when {
         bgPicked != Color.Unspecified -> bgPicked
         bgImageFile.isNotEmpty() -> Color.Transparent
         else -> basePalette.background
+    }
+    // 그라데이션 테마는 스마트바 자리에 그림 윗부분이 비친다. 판 색을 고르면 키보드에서도 그림이 빠진다.
+    val themeImage = basePalette.themeImage.takeIf {
+        bgPicked == Color.Unspecified && boardPicked == Color.Unspecified && bgImageFile.isEmpty()
     }
     val tint = when {
         iconPicked != Color.Unspecified -> iconPicked
@@ -108,7 +116,13 @@ fun SmartbarPreviewStrip(basePalette: PreviewPalette, modifier: Modifier = Modif
         modifier = modifier
             .fillMaxWidth()
             .height(34.dp)
-            .background(background)
+            .then(
+                if (themeImage != null) {
+                    Modifier.paint(BitmapPainter(themeImage), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+                } else {
+                    Modifier.background(background)
+                }
+            )
             .padding(horizontal = 6.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,

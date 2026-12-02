@@ -88,6 +88,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import dev.malangkey.R
 import dev.malangkey.app.LocalNavController
@@ -127,25 +128,76 @@ import dev.malangkey.lib.mkString
 
 val MalangJuaFont = JuaFontFamily
 
+/** 테마 탭에서 기본 테마를 나눠 보여 주는 분류. */
+enum class MalangThemeCategory(@androidx.annotation.StringRes val label: Int) {
+    LIGHT(R.string.mk_theme_cat_light),
+    DARK(R.string.mk_theme_cat_dark),
+    GRADIENT(R.string.mk_theme_cat_gradient),
+    FRUIT(R.string.mk_theme_cat_fruit),
+}
+
 data class MalangThemeInfo(
     val extId: String,
     val compId: String,
     @androidx.annotation.StringRes val nameRes: Int,
     val displayColor: Color,
-    val isNight: Boolean = false
+    val isNight: Boolean = false,
+    val category: MalangThemeCategory = MalangThemeCategory.LIGHT,
 )
 
+/**
+ * 기본 테마 목록. 색은 utils/generate_themes.py 에서 만든 스타일시트에 있다.
+ * id 는 사용자 설정과 저장한 내 테마에 남아 있으므로 바꾸지 않는다.
+ */
 val malangThemes = listOf(
     MalangThemeInfo("dev.malangkey.colors", "vanilla", R.string.mk_theme_name_vanilla, Color(0xFFFCF5D6)),
-    MalangThemeInfo("dev.malangkey.pastel", "pink", R.string.mk_theme_name_pink, Color(0xFFFFD1DC)),
-    MalangThemeInfo("dev.malangkey.pastel", "mint", R.string.mk_theme_name_mint, Color(0xFFC1F0D4)),
-    MalangThemeInfo("dev.malangkey.pastel", "yellow", R.string.mk_theme_name_banana, Color(0xFFFFF59D)),
-    MalangThemeInfo("dev.malangkey.pastel", "sky", R.string.mk_theme_name_sky, Color(0xFFBCE3FA)),
-    MalangThemeInfo("dev.malangkey.pastel", "chocolate", R.string.mk_theme_name_chocolate, Color(0xFF4E342E), true),
-    MalangThemeInfo("dev.malangkey.colors", "black", R.string.mk_theme_name_black, Color(0xFF212121), true),
-    MalangThemeInfo("dev.malangkey.colors", "white", R.string.mk_theme_name_white, Color(0xFFFAFAFA)),
+    MalangThemeInfo("dev.malangkey.colors", "white", R.string.mk_theme_name_white, Color(0xFFF7F1E3)),
+    MalangThemeInfo("dev.malangkey.pastel", "lavender", R.string.mk_theme_name_lavender, Color(0xFFD6CCE7)),
+    MalangThemeInfo("dev.malangkey.pastel", "pink", R.string.mk_theme_name_pink, Color(0xFFF9DCE4)),
+    MalangThemeInfo("dev.malangkey.pastel", "peach", R.string.mk_theme_name_peach, Color(0xFFFADCCB)),
+    MalangThemeInfo("dev.malangkey.pastel", "yellow", R.string.mk_theme_name_banana, Color(0xFFFAEDB5)),
+    MalangThemeInfo("dev.malangkey.pastel", "mint", R.string.mk_theme_name_mint, Color(0xFFCDEBDD)),
+    MalangThemeInfo("dev.malangkey.pastel", "sky", R.string.mk_theme_name_sky, Color(0xFFD0E5F7)),
+    MalangThemeInfo("dev.malangkey.colors", "black", R.string.mk_theme_name_black, Color(0xFF1C1B1D), true, MalangThemeCategory.DARK),
+    MalangThemeInfo("dev.malangkey.pastel", "chocolate", R.string.mk_theme_name_chocolate, Color(0xFF3A2622), true, MalangThemeCategory.DARK),
+    MalangThemeInfo("dev.malangkey.pastel", "lavender_night", R.string.mk_theme_name_lavender_night, Color(0xFF211B30), true, MalangThemeCategory.DARK),
+    MalangThemeInfo("dev.malangkey.pastel", "midnight", R.string.mk_theme_name_midnight, Color(0xFF131A2B), true, MalangThemeCategory.DARK),
+    MalangThemeInfo("dev.malangkey.gradient", "lavender_dream", R.string.mk_theme_name_lavender_dream, Color(0xFFE6D6F2), category = MalangThemeCategory.GRADIENT),
+    MalangThemeInfo("dev.malangkey.gradient", "peach_sunset", R.string.mk_theme_name_peach_sunset, Color(0xFFF9D2CB), category = MalangThemeCategory.GRADIENT),
+    MalangThemeInfo("dev.malangkey.gradient", "soda", R.string.mk_theme_name_soda, Color(0xFFCFE6F4), category = MalangThemeCategory.GRADIENT),
+    MalangThemeInfo("dev.malangkey.gradient", "aurora", R.string.mk_theme_name_aurora, Color(0xFF14203A), true, MalangThemeCategory.GRADIENT),
+    MalangThemeInfo("dev.malangkey.gradient", "dawn", R.string.mk_theme_name_dawn, Color(0xFF2E2147), true, MalangThemeCategory.GRADIENT),
+    MalangThemeInfo("dev.malangkey.fruit", "strawberry", R.string.mk_theme_name_fruit_strawberry, Color(0xFFF46A80), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "watermelon", R.string.mk_theme_name_fruit_watermelon, Color(0xFFFF7A80), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "grape", R.string.mk_theme_name_fruit_grape, Color(0xFFB49BEA), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "peach", R.string.mk_theme_name_fruit_peach, Color(0xFFFFE0D3), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "lemon", R.string.mk_theme_name_fruit_lemon, Color(0xFFFFF3B0), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "blueberry", R.string.mk_theme_name_fruit_blueberry, Color(0xFFCBD5F6), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "kiwi", R.string.mk_theme_name_fruit_kiwi, Color(0xFFD9EFB4), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "cherry", R.string.mk_theme_name_fruit_cherry, Color(0xFFFFF4E6), category = MalangThemeCategory.FRUIT),
+    MalangThemeInfo("dev.malangkey.fruit", "mint_choco", R.string.mk_theme_name_fruit_mint_choco, Color(0xFFA9E7D2), category = MalangThemeCategory.FRUIT),
     MalangThemeInfo("dev.malangkey.colors", "custom", R.string.mk_theme_name_custom, Color(0xFFE0E0E0))
 )
+
+/** 지금 쓰는 기본 테마가 들어 있는 분류. 목록에 없는 테마(꾸민 테마 등)면 밝은 테마. */
+fun currentThemeCategory(
+    mode: ThemeMode,
+    dayThemeId: ExtensionComponentName,
+    nightThemeId: ExtensionComponentName,
+): MalangThemeCategory = malangThemes
+    .firstOrNull { it.compId != "custom" && isMalangThemeSelected(it, mode, dayThemeId, nightThemeId) }
+    ?.category ?: MalangThemeCategory.LIGHT
+
+/** 밝은 테마 · 어두운 테마 · 그라데이션 · 과일 탭. 네 칸이라 글자를 조금 줄인다. */
+@Composable
+fun ThemeCategoryTabs(selected: MalangThemeCategory, onSelect: (MalangThemeCategory) -> Unit) {
+    MalangSegmentedTabs(
+        labels = MalangThemeCategory.entries.map { stringRes(it.label) },
+        selectedIndex = selected.ordinal,
+        onSelect = { onSelect(MalangThemeCategory.entries[it]) },
+        fontSize = 15.sp,
+    )
+}
 
 /**
  * 테마를 키보드에 적용한다.
@@ -310,7 +362,12 @@ fun ThemeScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_theme_cus
 
 /** 둥근 칸 안에 글자 탭을 나란히 둔다. 고른 칸은 흰 카드처럼 떠 보인다. */
 @Composable
-fun MalangSegmentedTabs(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit) {
+fun MalangSegmentedTabs(
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    fontSize: TextUnit = 16.sp,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -333,8 +390,10 @@ fun MalangSegmentedTabs(labels: List<String>, selectedIndex: Int, onSelect: (Int
                 Text(
                     label,
                     color = if (selected) MalangSettingsSection else MalangSettingsSummary,
-                    fontSize = 16.sp,
+                    fontSize = fontSize,
                     fontFamily = MalangJuaFont,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
@@ -419,6 +478,7 @@ fun CurrentThemeCard(onCustomize: () -> Unit) {
 
 /**
  * 기본 테마 고르기. 누르면 바로 적용된다. 꾸미기는 테마가 아니라 지금 테마를 고치는 일이라 여기에 없다.
+ * 밝은 테마·어두운 테마·그라데이션 탭으로 나누고, 처음에는 지금 쓰는 테마가 있는 탭을 연다.
  * 테마 탭(스크롤 안)에 놓이므로 Lazy 목록 대신 두 개씩 줄로 놓는다.
  */
 @Composable
@@ -436,6 +496,7 @@ fun ThemePickerSection() {
         malangThemes.filter { it.compId != "custom" }
             .associateWith { loadPreviewPalette(context, it.extId, it.compId) ?: DefaultPreviewPalette }
     }
+    var category by rememberSaveable { mutableStateOf(currentThemeCategory(currentMode, dayThemeId, nightThemeId)) }
 
     Column {
         Text(
@@ -445,8 +506,10 @@ fun ThemePickerSection() {
             fontSize = 23.sp,
             fontFamily = MalangJuaFont,
         )
+        ThemeCategoryTabs(selected = category, onSelect = { category = it })
+        Spacer(modifier = Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            for (row in malangThemes.filter { it.compId != "custom" }.chunked(2)) {
+            for (row in malangThemes.filter { it.compId != "custom" && it.category == category }.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (themeInfo in row) {
                         val isSelected = isMalangThemeSelected(themeInfo, currentMode, dayThemeId, nightThemeId)
@@ -464,12 +527,16 @@ fun ThemePickerSection() {
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                val name = stringRes(themeInfo.nameRes)
+                                // 두 줄로 넘어가면 옆 카드와 높이가 어긋나므로 한 줄로 두고, 긴 이름(일본어 등)은 조금 줄인다.
                                 Text(
-                                    text = stringRes(themeInfo.nameRes),
+                                    text = name,
                                     modifier = Modifier.weight(1f),
-                                    fontSize = 16.sp,
+                                    fontSize = if (name.length > 7) 14.sp else 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSelected) MalangSettingsCard else MalangSettingsTitle,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 if (isSelected) {
                                     Icon(

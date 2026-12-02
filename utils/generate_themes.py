@@ -256,7 +256,7 @@ THEMES = [
     ),
     dict(
         ext="dev.malangkey.fruit", id="grape", label="포도 (Grape)", category=FRUIT, pattern="grape",
-        board="#B49BEA",
+        board="#C6B1F3",
         key="#FCFAFF", fg="#3E2670", pressed="#EFE8FD", fn="#E6DBFB", fn_fg="#3E2670", fn_pressed="#D6C6F7",
         accent="#6E46C6", accent_fg="#FFFFFF", accent_pressed="#5D37B0", popup="#FCFAFF", border="#D8C8F6",
     ),
@@ -617,9 +617,16 @@ def pattern_image(t):
 
 
 def pattern_png(t):
+    """무늬 그림 PNG. 색이 256가지 이하면 손실 없는 팔레트 PNG 로 저장해 크기를 줄인다."""
     import io
+    from PIL import Image, ImageChops
+    img = pattern_image(t)
+    if img.getcolors(maxcolors=256) is not None:
+        palette = img.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        if ImageChops.difference(img, palette.convert("RGB")).getbbox() is None:
+            img = palette
     buf = io.BytesIO()
-    pattern_image(t).save(buf, format="PNG", optimize=True)
+    img.save(buf, format="PNG", optimize=True)
     return buf.getvalue()
 
 

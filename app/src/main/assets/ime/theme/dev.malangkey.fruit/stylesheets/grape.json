@@ -1,7 +1,7 @@
 {
   "$schema": "https://schemas.florisboard.org/snygg/v2/stylesheet",
   "@defines": {
-    "--bg": "#B49BEA",
+    "--bg": "#A98DE5",
     "--key-bg": "#FCFAFF",
     "--key-fg": "#3E2670",
     "--key-bg-pressed": "#EFE8FD",

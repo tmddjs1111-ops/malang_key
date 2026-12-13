@@ -406,6 +406,8 @@ abstract class AbstractEditorInstance(context: Context) {
             generateContent(activeInfo, selection, textBeforeSelection, textAfterSelection, selectedText)
         }
         activeContent = fresh
+        // 새로 읽은 글에 조합 중이던 글자가 이미 들어 있으니, 자체 조합은 그만두고 읽은 글로 이어 간다.
+        ownComposing = ""
         ic.setComposingRegion(fresh.composing)
         return true
     }
@@ -505,10 +507,12 @@ abstract class AbstractEditorInstance(context: Context) {
         val ic = currentInputConnection() ?: return false
         val composer = determineComposer(subtypeManager.activeSubtype.composer)
         val layoutId = subtypeManager.activeSubtype.layoutMap.characters.componentId
-        if (needsOwnComposing(content)) {
+        // 자체 조합 중인 글자가 남아 있으면 입력칸이 아직 그 글자를 알려 오지 않은 것이다(위 동기화가 읽었으면
+        // 비웠다). 앱이 막 켜져 바쁜 브라우저는 선택 변경 알림과 글 읽기가 1초쯤 늦는데, 예전에는 여기서 들고 있던
+        // 글자를 버려서 ㅈ+ㅈ이 ㅊ 대신 ㅈㅈ이 됐다. 그 글자에 이어서 조합한다.
+        if (needsOwnComposing(content) || ownComposing.isNotEmpty()) {
             return commitCharWithOwnComposing(char, composer, layoutId)
         }
-        ownComposing = ""
         if (composer.toRead > 0 && content.textBeforeSelection.isEmpty() && !deletePreviousSpace) {
             // 앞 글을 하나도 모른다(칸 맨 앞이거나, 앱이 글 읽기를 막았다). 첫 글자를 그냥 확정하면 글 읽기를
             // 막은 칸에서는 다음 글자와 조합할 수 없다(ㄱ+ㄱ이 ㅋ 대신 ㄱㄱ). 그래서 첫 글자부터 조합 중으로

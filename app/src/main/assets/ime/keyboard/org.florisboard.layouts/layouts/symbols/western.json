@@ -59,8 +59,11 @@
       }
     },
     {
-      "code": 38,
-      "label": "&"
+      "code": 95,
+      "label": "_",
+      "popup": {
+        "main": { "code": 38, "label": "&" }
+      }
     },
     {
       "code": 42,

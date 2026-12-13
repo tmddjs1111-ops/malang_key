@@ -100,16 +100,8 @@
       }
     },
     {
-      "code": 45,
-      "label": "-",
-      "popup": {
-        "relevant": [
-          { "code": 95, "label": "_" },
-          { "code": 8315, "label": "⁻" },
-          { "code": 8212, "label": "—" },
-          { "code": 8211, "label": "–" }
-        ]
-      }
+      "code": 38,
+      "label": "&"
     },
     {
       "code": 61,

@@ -570,7 +570,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val longPressDelay = int(
             key = "keyboard__long_press_delay",
-            default = 300,
+            default = 200,
         )
         val incognitoDisplayMode = enum(
             key = "keyboard__incognito_indicator",

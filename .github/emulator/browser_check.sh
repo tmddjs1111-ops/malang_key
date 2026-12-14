@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 브라우저(크롬)를 막 연 직후 주소창에 천지인으로 ㅈ 키를 두 번 빠르게 쳐서 ㅊ 이 되는지 본다.
+# 브라우저(크롬)를 막 연 직후 주소창에서 한글 자판 4개(두벌식·천지인·연타형·획추가형)로 앞 글자와 합쳐지는 입력을 쳐서,
+# 보통 입력칸(연락처)에서 친 결과와 같은지 본다.
 # 커밋 메시지에 [emu-browser] 가 있으면 build_apk.yml 이 돌린다. 여러 번 되풀이해 결과를 log.txt 에 남긴다.
 set -u
 source "$(dirname "$0")/lib.sh"
@@ -31,22 +32,6 @@ install_and_enable
 open_route settings/about/input-lab
 tap_text "진단 기록 켜기"
 
-# 천지인만 켠다 (fold_check.sh 와 같은 순서)
-open_route settings/keyboard/selection
-tap_text "한국어"
-toggle_card "천지인"
-sleep 3
-show_keyboard
-open_route settings/keyboard/selection
-tap_text "한국어"
-toggle_card "두벌식"
-sleep 3
-show_keyboard
-shot b01_cheonjiin
-
-# 천지인 좌표 (1080x2400, 5칸, 기본 키 높이): ㅈㅊ = 셋째 줄 넷째 칸
-JX="756 2094"
-
 url_bar_pos() {
   dump_ui
   python3 - <<'PY'
@@ -76,38 +61,92 @@ for n in root.iter('node'):
 PY
 }
 
+# 자판마다 '앞 글자와 합쳐지는' 입력을 친다. 좌표는 1080x2400, 기본 키 높이 기준.
+#   두벌식  : ㄱ ㅏ        → 가
+#   천지인  : ㅈㅊ ㅈㅊ    → ㅊ
+#   연타형  : ㅈㅊ ㅈㅊ    → ㅊ
+#   획추가형: ㄱ 획        → ㅋ
+seq_for() {
+  case $1 in
+    두벌식)   echo "378,1856 862,1974";;
+    천지인)   echo "756,2094 756,2094";;
+    연타형)   echo "324,2214 324,2214";;
+    획추가형) echo "324,1856 324,2214";;
+  esac
+}
+type_seq() { for xy in $1; do adb shell input tap ${xy/,/ }; done; }
+
+edit_text() {
+  dump_ui
+  python3 - <<'PY'
+import xml.etree.ElementTree as ET
+root = ET.parse('/tmp/ui.xml').getroot()
+for n in root.iter('node'):
+    if n.get('class') == 'android.widget.EditText' and n.get('focused') == 'true':
+        print(repr(n.get('text')))
+        break
+PY
+}
+
+# 한 자판만 켜 둔 상태에서: 보통 입력칸(연락처)에서 친 결과를 기준으로 삼고, 크롬을 막 연 직후 주소창 결과와 비교한다.
+test_layout() {
+  name=$1
+  seq=$(seq_for "$name")
+  show_keyboard
+  shot "b_${name}_keyboard"
+  type_seq "$seq"
+  sleep 1.5
+  want=$(edit_text)
+  shot "b_${name}_reference"
+  log "[$name] reference (contacts) = $want"
+  ok=0; bad=0
+  for trial in 1 2 3 4; do
+    adb shell am force-stop $CHROME
+    sleep 1
+    adb shell am start -n $CHROME/com.google.android.apps.chrome.Main -a android.intent.action.MAIN -c android.intent.category.LAUNCHER >/dev/null
+    pos=""
+    for i in $(seq 1 30); do
+      pos=$(url_bar_pos)
+      [ -n "$pos" ] && break
+      sleep 0.3
+    done
+    if [ -z "$pos" ]; then log "[$name] trial $trial: no url bar"; continue; fi
+    adb shell input tap $pos
+    sleep 0.8
+    type_seq "$seq"
+    sleep 2
+    got=$(url_text)
+    if [ "$got" = "$want" ]; then ok=$((ok+1)); r=OK; else bad=$((bad+1)); r=BAD; shot "b_${name}_trial${trial}_bad"; fi
+    log "[$name] trial $trial: url_bar=$got $r"
+  done
+  log "[$name] RESULT ok=$ok bad=$bad (want $want)"
+  echo "$name ok=$ok bad=$bad want=$want" >> "$OUT/summary.txt"
+}
+
 # 크롬을 한 번 켜서 처음 화면을 지나 둔다.
 adb shell am start -W -n $CHROME/com.google.android.apps.chrome.Main -d about:blank >/dev/null
 sleep 8
 shot b00_chrome_first
-for t in "No thanks" "No, thanks" "Accept & continue" "Got it"; do tap_text "$t" >/dev/null 2>&1 || true; done
 
-ok=0; bad=0
-for trial in 1 2 3 4 5 6; do
-  adb shell am force-stop $CHROME
-  sleep 1
-  adb shell am start -n $CHROME/com.google.android.apps.chrome.Main -a android.intent.action.MAIN -c android.intent.category.LAUNCHER >/dev/null
-  pos=""
-  for i in $(seq 1 30); do
-    pos=$(url_bar_pos)
-    [ -n "$pos" ] && break
-    sleep 0.3
-  done
-  if [ -z "$pos" ]; then log "trial $trial: no url bar"; shot "b_trial${trial}_nourl"; continue; fi
-  adb shell input tap $pos
-  sleep 0.6
-  adb shell input tap $JX
-  adb shell input tap $JX
-  sleep 2
-  txt=$(url_text)
-  log "trial $trial: url_bar=$txt"
-  case "$txt" in
-    *ㅊ*) ok=$((ok+1));;
-    *) bad=$((bad+1)); shot "b_trial${trial}_bad";;
-  esac
-  [ "$trial" = 1 ] && shot b_trial1
+# 1) 두벌식 (처음 설치하면 두벌식만 켜져 있다)
+test_layout 두벌식
+
+# 2) 그다음 자판을 켜고 앞 자판을 끈다. (fold_check.sh 처럼 화면을 새로 열어 가며 누른다)
+prev=두벌식
+for next in 천지인 연타형 획추가형; do
+  open_route settings/keyboard/selection
+  tap_text "한국어"
+  toggle_card "$next"
+  sleep 3
+  show_keyboard
+  open_route settings/keyboard/selection
+  tap_text "한국어"
+  toggle_card "$prev"
+  sleep 3
+  test_layout "$next"
+  prev=$next
 done
-log "RESULT ok=$ok bad=$bad"
+cat "$OUT/summary.txt" | tee -a "$OUT/log.txt"
 
 adb shell input keyevent KEYCODE_BACK
 open_route settings/about/input-lab

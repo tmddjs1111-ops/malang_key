@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 브라우저(크롬)를 막 연 직후 주소창에 두벌식으로 ㅈ ㅈ 을 빠르게 쳐서 ㅊ 이 되는지 본다.
+# 브라우저(크롬)를 막 연 직후 주소창에 천지인으로 ㅈ 키를 두 번 빠르게 쳐서 ㅊ 이 되는지 본다.
 # 커밋 메시지에 [emu-browser] 가 있으면 build_apk.yml 이 돌린다. 여러 번 되풀이해 결과를 log.txt 에 남긴다.
 set -u
 source "$(dirname "$0")/lib.sh"
@@ -14,12 +14,38 @@ fi
 adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
 adb shell am set-debug-app --persistent $CHROME
 
+# 자판 선택 화면에서 이름에 [1]이 들어 있는 카드의 체크 칸을 누른다. (fold_check.sh 와 같음)
+toggle_card() {
+  read x1 y1 x2 y2 <<< "$(bounds_contains "$1")"
+  if [ -n "${y2:-}" ]; then
+    if [ "$x1" -lt 540 ]; then x=468; else x=1008; fi
+    log "toggle card '$1' at $x $(((y1 + y2) / 2))"
+    adb shell input tap $x $(((y1 + y2) / 2))
+    sleep 2
+  else
+    log "NOT FOUND card: '$1'"
+  fi
+}
+
 install_and_enable
 open_route settings/about/input-lab
 tap_text "진단 기록 켜기"
 
-# 두벌식 쿼티 좌표 (1080x2400, 기본 키 높이): ㅈ = 윗줄 두 번째, ㄱ = 네 번째
-JX="162 1856"
+# 천지인만 켠다 (fold_check.sh 와 같은 순서)
+open_route settings/keyboard/selection
+tap_text "한국어"
+toggle_card "천지인"
+sleep 3
+show_keyboard
+open_route settings/keyboard/selection
+tap_text "한국어"
+toggle_card "두벌식"
+sleep 3
+show_keyboard
+shot b01_cheonjiin
+
+# 천지인 좌표 (1080x2400, 5칸, 기본 키 높이): ㅈㅊ = 셋째 줄 넷째 칸
+JX="756 2094"
 
 url_bar_pos() {
   dump_ui
@@ -86,5 +112,19 @@ log "RESULT ok=$ok bad=$bad"
 adb shell input keyevent KEYCODE_BACK
 open_route settings/about/input-lab
 shot b99_diagnostics
+# 진단 기록 글을 화면 정보에서 그대로 꺼내 남긴다.
+for i in 1 2 3 4 5 6 7 8; do
+  dump_ui
+  python3 - <<'PY' >> "$OUT/diag.txt"
+import xml.etree.ElementTree as ET
+root = ET.parse('/tmp/ui.xml').getroot()
+for n in root.iter('node'):
+    t = n.get('text') or ''
+    if 'CHAR' in t or 'SEL ' in t or 'START' in t:
+        print(t)
+PY
+  adb shell input swipe 540 1900 540 900 400
+  sleep 1
+done
 adb logcat -d | grep -E "FATAL EXCEPTION|ANR in dev.malangkey" -A 25 > "$OUT/fatal_log.txt" 2>&1
 log "done"

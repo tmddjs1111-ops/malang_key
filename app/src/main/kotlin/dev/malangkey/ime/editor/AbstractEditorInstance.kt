@@ -375,7 +375,7 @@ abstract class AbstractEditorInstance(context: Context) {
     fun syncContentIfStale(): Boolean {
         val ic = currentInputConnection() ?: return false
         val content = activeContent
-        if (activeInfo.isRawInputEditor || content.selection.isSelectionMode) return false
+        if (activeInfo.isRawInputEditor) return false
         // 사본이 아예 없으면(입력이 막 다시 시작돼 아직 못 읽었다) 입력칸이 위치를 알려 주는지 보고, 알려 주면 읽는다.
         // 위치를 안 알려 주는 칸(보안 입력칸 등)은 그대로 두어 자체 조합으로 간다.
         val unknown = content.selection.isNotValid
@@ -501,7 +501,9 @@ abstract class AbstractEditorInstance(context: Context) {
             "CHAR '$char' sel=$selection cachedBefore='${content.textBeforeSelection.takeLast(4)}'" +
                 " own='$ownComposing' needsOwn=${needsOwnComposing(content)} raw=${activeInfo.isRawInputEditor}"
         }
-        if (selection.isSelectionMode || activeInfo.isRawInputEditor) {
+        // 글이 선택된 채로 치면(브라우저 주소창은 열면 주소 전체가 선택돼 있다) 선택한 글을 지우고 그 자리에서
+        // 조합을 시작한다. 예전에는 조합 없이 키 글자를 그대로 넣어서 첫 ㅈ이 'w'로 들어가고, 다음 ㅈ과 합쳐지지 않았다.
+        if (activeInfo.isRawInputEditor) {
             return commitTextInternal(char)
         }
         val ic = currentInputConnection() ?: return false
@@ -544,7 +546,7 @@ abstract class AbstractEditorInstance(context: Context) {
             expectedContentQueue.push(newContent)
             // Utilize composing region to replace previous chars without using delete. This avoids flickering in the
             // target editor and improves the UX
-            ic.setComposingRegion(content.selection.start - rm, content.selection.start)
+            ic.setComposingRegion(content.selection.start - rm, content.selection.end)
             ic.setComposingText(finalText, 1)
             // Now set the proper composing region we expect
             ic.setComposingRegion(newContent.composing)

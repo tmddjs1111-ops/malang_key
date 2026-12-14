@@ -34,7 +34,6 @@ import dev.malangkey.ime.media.emoji.EmojiSuggestionType
 import dev.malangkey.ime.nlp.SpellingLanguageMode
 import dev.malangkey.ime.smartbar.CandidatesDisplayMode
 import dev.malangkey.ime.smartbar.ExtendedActionsPlacement
-import dev.malangkey.ime.smartbar.IncognitoDisplayMode
 import dev.malangkey.ime.smartbar.SmartbarLayout
 import dev.malangkey.ime.text.gestures.SwipeAction
 import dev.malangkey.ime.text.key.KeyHintMode
@@ -266,18 +265,6 @@ private val ENUM_DISPLAY_ENTRIES = mapOf<Pair<KClass<*>, String>, @Composable ()
                 label = stringRes(R.string.enum__key_hint_mode__smart_priority),
                 description = stringRes(R.string.enum__key_hint_mode__smart_priority__description),
                 showDescriptionOnlyIfSelected = true,
-            )
-        }
-    },
-    IncognitoDisplayMode::class to DEFAULT to {
-        listPrefEntries {
-            entry(
-                key = IncognitoDisplayMode.REPLACE_SHARED_ACTIONS_TOGGLE,
-                label = stringRes(id = R.string.enum__incognito_display_mode__replace_shared_actions_toggle),
-            )
-            entry(
-                key = IncognitoDisplayMode.DISPLAY_BEHIND_KEYBOARD,
-                label = stringRes(id = R.string.enum__incognito_display_mode__display_behind_keyboard),
             )
         }
     },

@@ -557,9 +557,6 @@
     <string name="mk_typing_incognito_dynamic">アプリが求めたときだけ（おすすめ）</string>
     <string name="mk_typing_incognito_on">常にオン</string>
     <string name="mk_typing_incognito_off">常にオフ</string>
-    <string name="mk_typing_incognito_display">シークレットモードの表示</string>
-    <string name="mk_typing_incognito_behind">キーボードの後ろにアイコンを表示</string>
-    <string name="mk_typing_incognito_smartbar">スマートバーのボタンの位置に表示</string>
     <string name="mk_typing_spell_dict">スペルチェック・辞書</string>
     <string name="mk_typing_user_dict_summary">よく使う単語とショートカットを登録します。</string>
     <string name="mk_spell_checker">スペルチェッカー</string>

@@ -557,9 +557,6 @@
     <string name="mk_typing_incognito_dynamic">앱이 요청할 때만 (추천)</string>
     <string name="mk_typing_incognito_on">항상 켜기</string>
     <string name="mk_typing_incognito_off">항상 끄기</string>
-    <string name="mk_typing_incognito_display">시크릿 모드 표시</string>
-    <string name="mk_typing_incognito_behind">키보드 뒤에 아이콘 표시</string>
-    <string name="mk_typing_incognito_smartbar">스마트 바 버튼 자리에 표시</string>
     <string name="mk_typing_spell_dict">맞춤법·사전</string>
     <string name="mk_typing_user_dict_summary">자주 쓰는 단어와 줄임말을 등록해요.</string>
     <string name="mk_spell_checker">맞춤법 검사기</string>

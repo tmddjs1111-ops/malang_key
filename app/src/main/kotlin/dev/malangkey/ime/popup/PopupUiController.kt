@@ -82,6 +82,8 @@ class PopupUiController(
     private var extRenderInfo by mutableStateOf<ExtRenderInfo?>(null)
 
     private var activeElementIndex by mutableIntStateOf(-1)
+    /** 길게 눌러 팝업이 뜬 뒤 처음 들어온 손가락 x 위치. 여기서부터 움직인 거리로만 고른다. */
+    private var extAnchorX: Float = Float.NaN
     var evaluator: ComputingEvaluator = DefaultComputingEvaluator
     var keyHintConfiguration: KeyHintConfiguration = KeyHintConfiguration.HINTS_DISABLED
 
@@ -257,6 +259,7 @@ class PopupUiController(
             tailCenterXPx = keyCenterX - x,
         )
         activeElementIndex = initUiIndex
+        extAnchorX = Float.NaN
     }
 
     fun showClipboardPopup(key: Key, items: List<dev.malangkey.ime.clipboard.provider.ClipboardItem>, size: Size, maxRows: Int) {
@@ -389,11 +392,12 @@ class PopupUiController(
         val elemWidth = extRenderInfo.elemWidthPx.takeIf { it > 0f } ?: (extRenderInfo.bounds.width / extRenderInfo.row0count)
         val elemHeight = extRenderInfo.elemHeightPx.takeIf { it > 0f } ?: (extRenderInfo.bounds.height / (if (extRenderInfo.row1count > 0) 2 else 1))
 
-        // 손가락이 움직인 만큼만 따라간다. 예전에는 1.3배로 부풀려서 조금만 움직여도 옆 글자로 넘어갔다.
-        val effectiveX = xEvent
+        // 팝업이 뜬 자리에서 손가락이 움직인 거리만 본다. 예전에는 손가락의 절대 위치로 칸을 골라서,
+        // 키의 가장자리를 누른 채 조금만 떨려도 옆 글자(예: 4 → ")가 골라졌다.
+        if (extAnchorX.isNaN()) extAnchorX = xEvent
+        val dx = xEvent - extAnchorX
         val effectiveY = yEvent
 
-        val relX = effectiveX - extRenderInfo.bounds.left
         val relY = effectiveY - extRenderInfo.bounds.top
 
         // Never cancel on Y-axis movement while extended popup is active.
@@ -404,7 +408,17 @@ class PopupUiController(
         }
 
         val rowElements = extRenderInfo.elements.getOrNull(rowIndex) ?: extRenderInfo.elements.firstOrNull() ?: return true
-        val col = (relX / elemWidth).toInt().coerceIn(0, rowElements.size - 1)
+        // 처음 고른 글자의 칸을 기준으로, 칸 너비의 0.6 배를 넘게 움직여야 옆 칸으로 넘어간다.
+        val initCol = extRenderInfo.elements.firstNotNullOfOrNull { row ->
+            row.indexOfFirst { it.orderedIndex == 0 }.takeIf { it >= 0 }
+        } ?: 0
+        val absDx = kotlin.math.abs(dx)
+        val steps = if (absDx < elemWidth * PopupDeadZoneRatio) {
+            0
+        } else {
+            ((absDx - elemWidth * PopupDeadZoneRatio) / elemWidth).toInt() + 1
+        }
+        val col = (initCol + if (dx < 0f) -steps else steps).coerceIn(0, rowElements.size - 1)
         val selectedElem = rowElements.getOrNull(col)
 
         if (selectedElem != null) {
@@ -455,6 +469,7 @@ class PopupUiController(
         baseRenderInfo = null
         extRenderInfo = null
         activeElementIndex = -1
+        extAnchorX = Float.NaN
     }
 
     private fun getElementOrNull(elements: List<List<Element>>, index: Int): Element? {
@@ -546,3 +561,5 @@ private const val ClipboardPopupRows = 3
 private const val ClipboardCellMinWidthDp = 64f
 private const val ClipboardCellHeightDp = 46f
 private const val ClipboardCellHysteresis = 0.18f
+/** 길게 눌러 뜬 팝업에서 옆 칸으로 넘어가려면 칸 너비의 이만큼은 움직여야 한다. */
+private const val PopupDeadZoneRatio = 0.6f

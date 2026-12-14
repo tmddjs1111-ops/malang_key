@@ -14,7 +14,7 @@
    (`git fetch origin main && git merge -s ours origin/main`, 내용은 이미 같다). 안 하면 다음 PR 이
    같은 줄을 두고 충돌한다.
 5. `main` 에 versionCode 가 올라간 커밋이 들어오면 `Release to Google Play` 가 자동으로 돌아
-   비공개 테스트(alpha) 트랙에 올린다. 끝나면 결과를 확인하고 사용자에게 알린다.
+   저장소 변수 `PLAY_TRACK` 트랙(지금은 production, 정식 출시)에 올린다. 끝나면 결과를 확인하고 사용자에게 알린다.
 
 사용자가 "올리지 말고" 처럼 이번엔 올리지 말라고 하면 3단계까지만 한다.
 

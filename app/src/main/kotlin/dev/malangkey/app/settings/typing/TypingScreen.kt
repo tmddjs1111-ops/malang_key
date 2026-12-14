@@ -29,7 +29,6 @@ import dev.malangkey.app.apptheme.MalangSettingsSection
 import dev.malangkey.app.apptheme.MalangSwitchRow
 import dev.malangkey.ime.keyboard.IncognitoMode
 import dev.malangkey.ime.smartbar.CandidatesDisplayMode
-import dev.malangkey.ime.smartbar.IncognitoDisplayMode
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import org.florisboard.lib.android.AndroidVersion
 import org.florisboard.lib.compose.stringRes
@@ -136,16 +135,6 @@ fun TypingScreen() = MalangSettingsScreen(title = stringRes(R.string.mk_kb_typin
                         IncognitoMode.DYNAMIC_ON_OFF to stringRes(R.string.mk_typing_incognito_dynamic),
                         IncognitoMode.FORCE_ON to stringRes(R.string.mk_typing_incognito_on),
                         IncognitoMode.FORCE_OFF to stringRes(R.string.mk_typing_incognito_off),
-                    ),
-                )
-            },
-            {
-                MalangChoiceRow(
-                    prefs.keyboard.incognitoDisplayMode,
-                    title = stringRes(R.string.mk_typing_incognito_display),
-                    entries = listOf(
-                        IncognitoDisplayMode.DISPLAY_BEHIND_KEYBOARD to stringRes(R.string.mk_typing_incognito_behind),
-                        IncognitoDisplayMode.REPLACE_SHARED_ACTIONS_TOGGLE to stringRes(R.string.mk_typing_incognito_smartbar),
                     ),
                 )
             },

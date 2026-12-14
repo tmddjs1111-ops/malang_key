@@ -42,7 +42,6 @@ import dev.malangkey.ime.media.emoji.EmojiSuggestionType
 import dev.malangkey.ime.nlp.SpellingLanguageMode
 import dev.malangkey.ime.smartbar.CandidatesDisplayMode
 import dev.malangkey.ime.smartbar.ExtendedActionsPlacement
-import dev.malangkey.ime.smartbar.IncognitoDisplayMode
 import dev.malangkey.ime.smartbar.SmartbarLayout
 import dev.malangkey.ime.smartbar.quickaction.QuickAction
 import dev.malangkey.ime.smartbar.quickaction.QuickActionArrangement
@@ -571,10 +570,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         val longPressDelay = int(
             key = "keyboard__long_press_delay",
             default = 200,
-        )
-        val incognitoDisplayMode = enum(
-            key = "keyboard__incognito_indicator",
-            default = IncognitoDisplayMode.DISPLAY_BEHIND_KEYBOARD,
         )
         val emoticonSuggestionEnabled = boolean(
             key = "keyboard__emoticon_suggestion_enabled",
